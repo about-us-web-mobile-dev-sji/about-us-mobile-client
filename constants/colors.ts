@@ -7,4 +7,7 @@ export const Colors = {
   border: '#E5E8F0',
   surface: '#F7F7F7',
   inputBackground: '#F3F6FD',
+  tint: '#E6EEFE',
+  muted: '#8D9099',
+  sourceBorder: '#D5E0F6',
 } as const;
