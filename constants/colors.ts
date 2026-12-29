@@ -12,4 +12,6 @@ export const Colors = {
   sourceBorder: '#D5E0F6',
   pageBackground: '#F7F8FA',
   highlight: '#FEF0B9',
+  offlineBackground: '#FFF1EA',
+  offlineText: '#9A3B12',
 } as const;
