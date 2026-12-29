@@ -12,7 +12,7 @@ export default function AppLogo({ width = 64, style }: Props) {
   return (
     <View style={[{ width, height: width / RATIO }, style]}>
       <Image
-        source={require('@/assets/images/logo.jpeg')}
+        source={require('@/assets/images/logo.png')}
         style={styles.image}
         contentFit="contain"
         accessibilityLabel="Logo About-us"
