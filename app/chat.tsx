@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -13,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AnswerMessage, { type AnswerBlock } from '@/components/AnswerMessage';
 import ChatHeader from '@/components/ChatHeader';
 import ChatInput from '@/components/ChatInput';
+import GeneratingDot from '@/components/GeneratingDot';
 import MessageActions from '@/components/MessageActions';
 import SourcesPill from '@/components/SourcesPill';
 import UserMessage from '@/components/UserMessage';
@@ -20,6 +22,9 @@ import { Colors } from '@/constants/colors';
 
 // Données mockées
 const DEFAULT_QUESTION = 'Quelles sont les conditions de passage en ING5 ?';
+
+const STREAM_WORDS =
+  'Pour passer en ING5, vous devez valider les 60 crédits ECTS de l’année.'.split(' ');
 
 const ANSWER: AnswerBlock[] = [
   { type: 'paragraph', parts: ['Pour passer en ING5, vous devez :'] },
@@ -45,9 +50,48 @@ const ANSWER: AnswerBlock[] = [
   },
 ];
 
+type Phase = 'searching' | 'streaming' | 'done' | 'stopped';
+
 export default function ChatScreen() {
   const router = useRouter();
   const { question } = useLocalSearchParams<{ question?: string }>();
+
+  const [phase, setPhase] = useState<Phase>('searching');
+  const [wordCount, setWordCount] = useState(0);
+
+  const isGenerating = phase === 'searching' || phase === 'streaming';
+  const partialText = STREAM_WORDS.slice(0, wordCount).join(' ');
+
+  // Nouvelle question : on relance la génération (simulée).
+  const [lastQuestion, setLastQuestion] = useState(question);
+  if (question !== lastQuestion) {
+    setLastQuestion(question);
+    setPhase('searching');
+    setWordCount(0);
+  }
+
+  // 1. Recherche dans les documents
+  useEffect(() => {
+    if (phase !== 'searching') return;
+    const timer = setTimeout(() => setPhase('streaming'), 1400);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  // 2. Écriture mot par mot
+  useEffect(() => {
+    if (phase !== 'streaming') return;
+    const interval = setInterval(() => {
+      setWordCount((count) => Math.min(count + 1, STREAM_WORDS.length));
+    }, 160);
+    return () => clearInterval(interval);
+  }, [phase]);
+
+  // 3. Fin de génération
+  useEffect(() => {
+    if (phase !== 'streaming' || wordCount < STREAM_WORDS.length) return;
+    const timer = setTimeout(() => setPhase('done'), 700);
+    return () => clearTimeout(timer);
+  }, [phase, wordCount]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -69,17 +113,47 @@ export default function ChatScreen() {
         >
           <UserMessage text={question ?? DEFAULT_QUESTION} />
 
-          <View style={styles.answer}>
-            <AnswerMessage blocks={ANSWER} />
-            <View style={styles.sources}>
-              <SourcesPill count={3} />
+          {isGenerating && (
+            <View style={styles.generating}>
+              <Text style={styles.status}>Recherche dans vos documents…</Text>
+              {wordCount > 0 && (
+                <View style={styles.partial}>
+                  <AnswerMessage
+                    blocks={[{ type: 'paragraph', parts: [partialText] }]}
+                  />
+                </View>
+              )}
+              <View style={styles.dot}>
+                <GeneratingDot />
+              </View>
             </View>
-            <MessageActions />
-          </View>
+          )}
+
+          {phase === 'stopped' && (
+            <View style={styles.answer}>
+              <AnswerMessage
+                blocks={[{ type: 'paragraph', parts: [partialText] }]}
+              />
+            </View>
+          )}
+
+          {phase === 'done' && (
+            <View style={styles.answer}>
+              <AnswerMessage blocks={ANSWER} />
+              <View style={styles.sources}>
+                <SourcesPill count={3} onPress={() => router.push('/document')} />
+              </View>
+              <MessageActions />
+            </View>
+          )}
         </ScrollView>
 
         <View style={styles.bottom}>
-          <ChatInput onSend={(text) => router.setParams({ question: text })} />
+          <ChatInput
+            isGenerating={isGenerating}
+            onStop={() => setPhase('stopped')}
+            onSend={(text) => router.setParams({ question: text })}
+          />
           <Text style={styles.disclaimer}>
             About-us peut se tromper. Vérifiez les sources.
           </Text>
@@ -93,6 +167,10 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   flex: { flex: 1 },
   content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },
+  generating: { marginTop: 40 },
+  status: { fontSize: 14, color: Colors.textSecondary },
+  partial: { marginTop: 26 },
+  dot: { marginTop: 14 },
   answer: { marginTop: 32 },
   sources: { marginTop: 14, marginBottom: 4 },
   bottom: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },

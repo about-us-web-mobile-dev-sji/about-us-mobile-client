@@ -10,4 +10,6 @@ export const Colors = {
   tint: '#E6EEFE',
   muted: '#8D9099',
   sourceBorder: '#D5E0F6',
+  pageBackground: '#F7F8FA',
+  highlight: '#FEF0B9',
 } as const;

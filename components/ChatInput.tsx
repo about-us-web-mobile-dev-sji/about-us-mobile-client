@@ -6,15 +6,19 @@ import { Colors } from '@/constants/colors';
 
 type Props = {
   placeholder?: string;
+  isGenerating?: boolean;
   onSend: (text: string) => void;
+  onStop?: () => void;
 };
 
 export default function ChatInput({
   placeholder = 'Poser une question',
+  isGenerating = false,
   onSend,
+  onStop,
 }: Props) {
   const [text, setText] = useState('');
-  const canSend = text.trim().length > 0;
+  const canSend = text.trim().length > 0 && !isGenerating;
 
   const handleSend = () => {
     if (!canSend) return;
@@ -42,18 +46,29 @@ export default function ChatInput({
         <Ionicons name="mic-outline" size={24} color={Colors.textPrimary} />
       </Pressable>
 
-      <Pressable
-        onPress={handleSend}
-        accessibilityRole="button"
-        accessibilityLabel="Envoyer"
-        style={[styles.send, canSend && styles.sendActive]}
-      >
-        <Ionicons
-          name="arrow-up"
-          size={20}
-          color={canSend ? '#FFFFFF' : Colors.textPrimary}
-        />
-      </Pressable>
+      {isGenerating ? (
+        <Pressable
+          onPress={onStop}
+          accessibilityRole="button"
+          accessibilityLabel="Arrêter la génération"
+          style={styles.send}
+        >
+          <View style={styles.stopSquare} />
+        </Pressable>
+      ) : (
+        <Pressable
+          onPress={handleSend}
+          accessibilityRole="button"
+          accessibilityLabel="Envoyer"
+          style={[styles.send, canSend && styles.sendActive]}
+        >
+          <Ionicons
+            name="arrow-up"
+            size={20}
+            color={canSend ? '#FFFFFF' : Colors.textPrimary}
+          />
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -86,4 +101,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.dotInactive,
   },
   sendActive: { backgroundColor: Colors.primary },
+  stopSquare: {
+    width: 12,
+    height: 12,
+    borderRadius: 2.5,
+    borderWidth: 2,
+    borderColor: Colors.textPrimary,
+  },
 });
