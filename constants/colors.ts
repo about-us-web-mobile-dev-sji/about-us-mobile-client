@@ -14,4 +14,5 @@ export const Colors = {
   highlight: '#FEF0B9',
   offlineBackground: '#FFF1EA',
   offlineText: '#9A3B12',
+  danger: '#DC2626',
 } as const;
