@@ -2,12 +2,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,6 +17,7 @@ import ChatInput from '@/components/ChatInput';
 import GeneratingDot from '@/components/GeneratingDot';
 import MessageActions from '@/components/MessageActions';
 import SourcesPill from '@/components/SourcesPill';
+import SourcesSheet, { type Source } from '@/components/SourcesSheet';
 import UserMessage from '@/components/UserMessage';
 import { Colors } from '@/constants/colors';
 
@@ -50,6 +51,30 @@ const ANSWER: AnswerBlock[] = [
   },
 ];
 
+const SOURCES: Source[] = [
+  {
+    id: '1',
+    name: 'Règlement intérieur 2026',
+    version: 'v3',
+    page: 14,
+    excerpt: 'Le passage est soumis à la validation des 60 crédits ECTS de l’année.',
+  },
+  {
+    id: '2',
+    name: 'Procédure d’inscription',
+    version: 'v2',
+    page: 8,
+    excerpt: 'Les stages obligatoires et leurs rapports doivent être validés avant le jury.',
+  },
+  {
+    id: '3',
+    name: 'Calendrier des examens S1',
+    version: 'v1',
+    page: 2,
+    excerpt: 'Les résultats sont examinés lors du jury de fin d’année de la promotion.',
+  },
+];
+
 type Phase = 'searching' | 'streaming' | 'done' | 'stopped';
 
 export default function ChatScreen() {
@@ -58,6 +83,7 @@ export default function ChatScreen() {
 
   const [phase, setPhase] = useState<Phase>('searching');
   const [wordCount, setWordCount] = useState(0);
+  const [sourcesVisible, setSourcesVisible] = useState(false);
 
   const isGenerating = phase === 'searching' || phase === 'streaming';
   const partialText = STREAM_WORDS.slice(0, wordCount).join(' ');
@@ -92,6 +118,11 @@ export default function ChatScreen() {
     const timer = setTimeout(() => setPhase('done'), 700);
     return () => clearTimeout(timer);
   }, [phase, wordCount]);
+
+  const onSelectSource = () => {
+    setSourcesVisible(false);
+    router.push('/document');
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -141,7 +172,10 @@ export default function ChatScreen() {
             <View style={styles.answer}>
               <AnswerMessage blocks={ANSWER} />
               <View style={styles.sources}>
-                <SourcesPill count={3} onPress={() => router.push('/document')} />
+                <SourcesPill
+                  count={SOURCES.length}
+                  onPress={() => setSourcesVisible(true)}
+                />
               </View>
               <MessageActions />
             </View>
@@ -159,6 +193,13 @@ export default function ChatScreen() {
           </Text>
         </View>
       </KeyboardAvoidingView>
+
+      <SourcesSheet
+        visible={sourcesVisible}
+        sources={SOURCES}
+        onClose={() => setSourcesVisible(false)}
+        onSelect={onSelectSource}
+      />
     </SafeAreaView>
   );
 }
