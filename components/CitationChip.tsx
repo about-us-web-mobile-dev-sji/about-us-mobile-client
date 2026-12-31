@@ -1,14 +1,17 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { Colors } from '@/constants/colors';
 
-type Props = { label: string };
+type Props = {
+  label: string;
+  onPress?: () => void;
+};
 
-export default function CitationChip({ label }: Props) {
+export default function CitationChip({ label, onPress }: Props) {
   return (
-    <View style={styles.chip}>
+    <Pressable onPress={onPress} disabled={!onPress} style={styles.chip}>
       <Text style={styles.label}>{label}</Text>
-    </View>
+    </Pressable>
   );
 }
 

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { Colors } from '@/constants/colors';
 
@@ -14,23 +15,71 @@ const ACTIONS: { icon: IconName; label: string; muted?: boolean }[] = [
   { icon: 'ellipsis-horizontal', label: 'Plus', muted: true },
 ];
 
-export default function MessageActions() {
+type Props = {
+  answerText?: string;
+  onRegenerate?: () => void;
+  onOpenSources?: () => void;
+  onSave?: () => void;
+};
+
+export default function MessageActions({
+  answerText = '',
+  onRegenerate,
+  onOpenSources,
+  onSave,
+}: Props) {
+  const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
+
+  const handlePress = (label: string) => {
+    switch (label) {
+      case 'Copier':
+        Alert.alert('Copié', 'La réponse a été copiée (simulation).');
+        break;
+      case 'J’aime':
+        setFeedback((prev) => (prev === 'up' ? null : 'up'));
+        break;
+      case 'Je n’aime pas':
+        setFeedback((prev) => (prev === 'down' ? null : 'down'));
+        break;
+      case 'Partager':
+        Share.share({ message: answerText }).catch(() => {});
+        break;
+      case 'Régénérer':
+        onRegenerate?.();
+        break;
+      case 'Plus':
+        Alert.alert('Actions de la réponse', undefined, [
+          { text: 'Enregistrer la réponse', onPress: () => onSave?.() },
+          { text: 'Voir les sources', onPress: () => onOpenSources?.() },
+          { text: 'Annuler', style: 'cancel' },
+        ]);
+        break;
+    }
+  };
+
   return (
     <View style={styles.row}>
-      {ACTIONS.map((action) => (
-        <Pressable
-          key={action.label}
-          style={styles.button}
-          accessibilityRole="button"
-          accessibilityLabel={action.label}
-        >
-          <Ionicons
-            name={action.icon}
-            size={action.muted ? 18 : 20}
-            color={action.muted ? Colors.muted : Colors.textPrimary}
-          />
-        </Pressable>
-      ))}
+      {ACTIONS.map((action) => {
+        const active =
+          (action.label === 'J’aime' && feedback === 'up') ||
+          (action.label === 'Je n’aime pas' && feedback === 'down');
+        const color = active
+          ? Colors.primary
+          : action.muted
+            ? Colors.muted
+            : Colors.textPrimary;
+        return (
+          <Pressable
+            key={action.label}
+            onPress={() => handlePress(action.label)}
+            style={styles.button}
+            accessibilityRole="button"
+            accessibilityLabel={action.label}
+          >
+            <Ionicons name={action.icon} size={action.muted ? 18 : 20} color={color} />
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

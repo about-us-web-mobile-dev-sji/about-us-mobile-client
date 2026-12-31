@@ -11,8 +11,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import AttachDocumentSheet from '@/components/AttachDocumentSheet';
 import ChatHeader from '@/components/ChatHeader';
 import ChatInput from '@/components/ChatInput';
+import DrawerMenu from '@/components/DrawerMenu';
 import OfflineBanner from '@/components/OfflineBanner';
 import UserMessage from '@/components/UserMessage';
 import { Colors } from '@/constants/colors';
@@ -25,6 +27,9 @@ const INITIAL_MESSAGES = ['Et pour les étudiants boursiers ?'];
 export default function OfflineChatScreen() {
   const router = useRouter();
   const [messages, setMessages] = useState<string[]>(INITIAL_MESSAGES);
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [attachVisible, setAttachVisible] = useState(false);
+  const [attachment, setAttachment] = useState<string | null>(null);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -32,6 +37,7 @@ export default function OfflineChatScreen() {
 
       <ChatHeader
         title="Tarifs de la cantine"
+        onMenuPress={() => setDrawerVisible(true)}
         onNewChatPress={() => router.replace('/new-chat')}
       />
       <OfflineBanner message="Hors ligne · documents téléchargés disponibles" />
@@ -55,13 +61,30 @@ export default function OfflineChatScreen() {
         <View style={styles.bottom}>
           <ChatInput
             placeholder="Question hors ligne"
-            onSend={(text) => setMessages((prev) => [...prev, text])}
+            onSend={(text) => {
+              setMessages((prev) => [...prev, text]);
+              setAttachment(null);
+            }}
+            onAttachPress={() => setAttachVisible(true)}
+            attachmentName={attachment}
+            onRemoveAttachment={() => setAttachment(null)}
           />
           <Text style={styles.disclaimer}>
             About-us peut se tromper. Vérifiez les sources.
           </Text>
         </View>
       </KeyboardAvoidingView>
+
+      <DrawerMenu visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
+
+      <AttachDocumentSheet
+        visible={attachVisible}
+        onClose={() => setAttachVisible(false)}
+        onSelect={(doc) => {
+          setAttachment(doc.name);
+          setAttachVisible(false);
+        }}
+      />
     </SafeAreaView>
   );
 }

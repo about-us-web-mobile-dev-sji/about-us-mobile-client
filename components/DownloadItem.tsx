@@ -8,13 +8,24 @@ type Props = {
   name: string;
   size: string;
   showDivider?: boolean;
+  onPress?: () => void;
   onMorePress?: () => void;
 };
 
-export default function DownloadItem({ name, size, showDivider = true, onMorePress }: Props) {
+export default function DownloadItem({
+  name,
+  size,
+  showDivider = true,
+  onPress,
+  onMorePress,
+}: Props) {
   return (
     <View>
-      <View style={styles.row}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      >
         <PdfIcon />
 
         <View style={styles.info}>
@@ -35,7 +46,7 @@ export default function DownloadItem({ name, size, showDivider = true, onMorePre
         >
           <Ionicons name="ellipsis-horizontal" size={18} color={Colors.muted} />
         </Pressable>
-      </View>
+      </Pressable>
       {showDivider && <View style={styles.divider} />}
     </View>
   );
@@ -48,6 +59,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
   },
+  pressed: { backgroundColor: Colors.surface },
   info: { flex: 1, marginLeft: 14, marginRight: 12 },
   name: { fontSize: 16, fontWeight: '500', color: Colors.textPrimary },
   meta: { marginTop: 3, flexDirection: 'row', alignItems: 'center', gap: 3 },

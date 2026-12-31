@@ -1,19 +1,32 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
+import PdfIcon from '@/components/PdfIcon';
 import { Colors } from '@/constants/colors';
 
 type Props = {
   text: string;
   pendingLabel?: string;
+  attachmentName?: string;
 };
 
-export default function UserMessage({ text, pendingLabel }: Props) {
+export default function UserMessage({ text, pendingLabel, attachmentName }: Props) {
   return (
     <View style={styles.row}>
-      <View style={styles.bubble}>
-        <Text style={styles.text}>{text}</Text>
-      </View>
+      {attachmentName ? (
+        <View style={styles.attachmentBubble}>
+          <PdfIcon width={24} />
+          <Text style={styles.attachmentText} numberOfLines={2}>
+            {attachmentName}
+          </Text>
+        </View>
+      ) : null}
+
+      {text ? (
+        <View style={styles.bubble}>
+          <Text style={styles.text}>{text}</Text>
+        </View>
+      ) : null}
 
       {pendingLabel ? (
         <View style={styles.pending}>
@@ -27,6 +40,25 @@ export default function UserMessage({ text, pendingLabel }: Props) {
 
 const styles = StyleSheet.create({
   row: { alignItems: 'flex-end' },
+  attachmentBubble: {
+    maxWidth: '82%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+  },
+  attachmentText: {
+    flexShrink: 1,
+    fontSize: 14,
+    fontWeight: '500',
+    color: Colors.textPrimary,
+  },
   bubble: {
     maxWidth: '82%',
     paddingHorizontal: 16,

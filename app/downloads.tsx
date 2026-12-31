@@ -60,6 +60,19 @@ export default function DownloadsScreen() {
               name={item.name}
               size={item.size}
               showDivider={i < downloads.length}
+              onPress={() => router.push('/document')}
+              onMorePress={() =>
+                Alert.alert(item.name, undefined, [
+                  { text: 'Ouvrir', onPress: () => router.push('/document') },
+                  {
+                    text: 'Supprimer',
+                    style: 'destructive',
+                    onPress: () =>
+                      setDownloads((prev) => prev.filter((d) => d.id !== item.id)),
+                  },
+                  { text: 'Annuler', style: 'cancel' },
+                ])
+              }
             />
           ))}
         </View>

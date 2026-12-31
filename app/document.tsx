@@ -1,15 +1,37 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import DocumentActionsSheet from '@/components/DocumentActionsSheet';
 import DocumentHeader from '@/components/DocumentHeader';
 import DocumentPage from '@/components/DocumentPage';
 import DocumentToolbar from '@/components/DocumentToolbar';
 import { Colors } from '@/constants/colors';
 
+const DOC_TITLE = 'Règlement intérieur 2026';
+
 export default function DocumentScreen() {
   const router = useRouter();
+  const [actionsVisible, setActionsVisible] = useState(false);
+
+  const onDownload = () => {
+    setActionsVisible(false);
+    Alert.alert('Téléchargé', `${DOC_TITLE} est maintenant disponible hors ligne.`);
+  };
+
+  const onDelete = () => {
+    setActionsVisible(false);
+    Alert.alert(
+      'Supprimer ce document ?',
+      'Le document ne sera plus disponible hors ligne.',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { text: 'Supprimer', style: 'destructive' },
+      ],
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -17,11 +39,17 @@ export default function DocumentScreen() {
 
       <SafeAreaView edges={['top']} style={styles.top}>
         <DocumentHeader
-          title="Règlement intérieur 2026"
+          title={DOC_TITLE}
           subtitle="14 / 32"
           onBack={() => router.back()}
+          onSearch={() => router.push('/search')}
         />
-        <DocumentToolbar label="PDF · v3" />
+        <DocumentToolbar
+          label="PDF · v3"
+          onEditPress={() => setActionsVisible(true)}
+          onDownloadPress={onDownload}
+          onMorePress={() => setActionsVisible(true)}
+        />
       </SafeAreaView>
 
       <View style={styles.pageArea}>
@@ -31,6 +59,24 @@ export default function DocumentScreen() {
       <SafeAreaView edges={['bottom']}>
         <Text style={styles.hint}>Écartez deux doigts pour agrandir</Text>
       </SafeAreaView>
+
+      <DocumentActionsSheet
+        visible={actionsVisible}
+        onClose={() => setActionsVisible(false)}
+        onDownload={onDownload}
+        onShare={() => {
+          setActionsVisible(false);
+          Alert.alert('Partager', 'Partage simulé (maquette sans backend).');
+        }}
+        onAskAbout={() => {
+          setActionsVisible(false);
+          router.push({
+            pathname: '/chat',
+            params: { question: 'Résume ce document', document: DOC_TITLE },
+          });
+        }}
+        onDelete={onDelete}
+      />
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -10,8 +11,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppLogo from '@/components/AppLogo';
+import AttachDocumentSheet from '@/components/AttachDocumentSheet';
 import ChatHeader from '@/components/ChatHeader';
 import ChatInput from '@/components/ChatInput';
+import DrawerMenu from '@/components/DrawerMenu';
 import SuggestionChip from '@/components/SuggestionChip';
 import { Colors } from '@/constants/colors';
 
@@ -20,17 +23,24 @@ const SUGGESTIONS = ['Conditions de passage en ING5', 'Résumer le règlement'];
 
 export default function NewChatScreen() {
   const router = useRouter();
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [attachVisible, setAttachVisible] = useState(false);
+  const [attachment, setAttachment] = useState<string | null>(null);
 
   // Pas de backend : on ouvre simplement l'écran de réponse avec la question.
   const openChat = (question: string) => {
-    router.push({ pathname: '/chat', params: { question } });
+    router.push({
+      pathname: '/chat',
+      params: { question, document: attachment ?? '' },
+    });
+    setAttachment(null);
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
 
-      <ChatHeader />
+      <ChatHeader onMenuPress={() => setDrawerVisible(true)} />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -52,12 +62,28 @@ export default function NewChatScreen() {
         </View>
 
         <View style={styles.bottom}>
-          <ChatInput onSend={openChat} />
+          <ChatInput
+            onSend={openChat}
+            onAttachPress={() => setAttachVisible(true)}
+            attachmentName={attachment}
+            onRemoveAttachment={() => setAttachment(null)}
+          />
           <Text style={styles.disclaimer}>
             About-us peut se tromper. Vérifiez les sources.
           </Text>
         </View>
       </KeyboardAvoidingView>
+
+      <DrawerMenu visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
+
+      <AttachDocumentSheet
+        visible={attachVisible}
+        onClose={() => setAttachVisible(false)}
+        onSelect={(doc) => {
+          setAttachment(doc.name);
+          setAttachVisible(false);
+        }}
+      />
     </SafeAreaView>
   );
 }

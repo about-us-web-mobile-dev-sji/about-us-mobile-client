@@ -3,22 +3,47 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Colors } from '@/constants/colors';
 
-type Props = { label: string };
+type Props = {
+  label: string;
+  onEditPress?: () => void;
+  onDownloadPress?: () => void;
+  onMorePress?: () => void;
+};
 
-export default function DocumentToolbar({ label }: Props) {
+export default function DocumentToolbar({
+  label,
+  onEditPress,
+  onDownloadPress,
+  onMorePress,
+}: Props) {
   return (
     <View style={styles.container}>
       <Ionicons name="document-text-outline" size={22} color={Colors.textPrimary} />
       <Text style={styles.label}>{label}</Text>
 
       <View style={styles.actions}>
-        <Pressable hitSlop={8} accessibilityLabel="Modifier">
+        <Pressable
+          onPress={onEditPress}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Modifier"
+        >
           <Ionicons name="create-outline" size={22} color={Colors.textPrimary} />
         </Pressable>
-        <Pressable hitSlop={8} accessibilityLabel="Télécharger">
+        <Pressable
+          onPress={onDownloadPress}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Télécharger"
+        >
           <Ionicons name="download-outline" size={22} color={Colors.textPrimary} />
         </Pressable>
-        <Pressable hitSlop={8} accessibilityLabel="Plus d’options">
+        <Pressable
+          onPress={onMorePress}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Plus d’options"
+        >
           <Ionicons name="ellipsis-horizontal" size={18} color={Colors.muted} />
         </Pressable>
       </View>

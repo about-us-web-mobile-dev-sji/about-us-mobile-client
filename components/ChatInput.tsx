@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import PdfIcon from '@/components/PdfIcon';
 import { Colors } from '@/constants/colors';
 
 type Props = {
@@ -9,6 +10,9 @@ type Props = {
   isGenerating?: boolean;
   onSend: (text: string) => void;
   onStop?: () => void;
+  onAttachPress?: () => void;
+  attachmentName?: string | null;
+  onRemoveAttachment?: () => void;
 };
 
 export default function ChatInput({
@@ -16,6 +20,9 @@ export default function ChatInput({
   isGenerating = false,
   onSend,
   onStop,
+  onAttachPress,
+  attachmentName,
+  onRemoveAttachment,
 }: Props) {
   const [text, setText] = useState('');
   const canSend = text.trim().length > 0 && !isGenerating;
@@ -27,53 +34,103 @@ export default function ChatInput({
   };
 
   return (
-    <View style={styles.container}>
-      <Pressable hitSlop={10} accessibilityLabel="Ajouter un document">
-        <Ionicons name="add" size={28} color={Colors.textPrimary} />
-      </Pressable>
+    <View>
+      {attachmentName ? (
+        <View style={styles.attachment}>
+          <PdfIcon width={20} />
+          <Text style={styles.attachmentName} numberOfLines={1}>
+            {attachmentName}
+          </Text>
+          <Pressable
+            onPress={onRemoveAttachment}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="Retirer le document"
+          >
+            <Ionicons name="close" size={18} color={Colors.textSecondary} />
+          </Pressable>
+        </View>
+      ) : null}
 
-      <TextInput
-        value={text}
-        onChangeText={setText}
-        placeholder={placeholder}
-        placeholderTextColor={Colors.textSecondary}
-        style={styles.input}
-        returnKeyType="send"
-        onSubmitEditing={handleSend}
-      />
-
-      <Pressable hitSlop={10} accessibilityLabel="Dicter">
-        <Ionicons name="mic-outline" size={24} color={Colors.textPrimary} />
-      </Pressable>
-
-      {isGenerating ? (
+      <View style={styles.container}>
         <Pressable
-          onPress={onStop}
+          onPress={onAttachPress}
+          hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel="Arrêter la génération"
-          style={styles.send}
+          accessibilityLabel="Ajouter un document"
         >
-          <View style={styles.stopSquare} />
+          <Ionicons name="add" size={28} color={Colors.textPrimary} />
         </Pressable>
-      ) : (
+
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          placeholder={placeholder}
+          placeholderTextColor={Colors.textSecondary}
+          style={styles.input}
+          returnKeyType="send"
+          onSubmitEditing={handleSend}
+        />
+
         <Pressable
-          onPress={handleSend}
+          onPress={() =>
+            Alert.alert('Dictée vocale', 'La dictée vocale est simulée dans cette maquette.')
+          }
+          hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel="Envoyer"
-          style={[styles.send, canSend && styles.sendActive]}
+          accessibilityLabel="Dicter"
         >
-          <Ionicons
-            name="arrow-up"
-            size={20}
-            color={canSend ? '#FFFFFF' : Colors.textPrimary}
-          />
+          <Ionicons name="mic-outline" size={24} color={Colors.textPrimary} />
         </Pressable>
-      )}
+
+        {isGenerating ? (
+          <Pressable
+            onPress={onStop}
+            accessibilityRole="button"
+            accessibilityLabel="Arrêter la génération"
+            style={styles.send}
+          >
+            <View style={styles.stopSquare} />
+          </Pressable>
+        ) : (
+          <Pressable
+            onPress={handleSend}
+            accessibilityRole="button"
+            accessibilityLabel="Envoyer"
+            style={[styles.send, canSend && styles.sendActive]}
+          >
+            <Ionicons
+              name="arrow-up"
+              size={20}
+              color={canSend ? '#FFFFFF' : Colors.textPrimary}
+            />
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  attachment: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+  },
+  attachmentName: {
+    flexShrink: 1,
+    fontSize: 13,
+    color: Colors.textPrimary,
+  },
   container: {
     height: 60,
     flexDirection: 'row',

@@ -2,20 +2,24 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AnswerMessage, { type AnswerBlock } from '@/components/AnswerMessage';
+import AttachDocumentSheet from '@/components/AttachDocumentSheet';
 import ChatHeader from '@/components/ChatHeader';
 import ChatInput from '@/components/ChatInput';
+import DrawerMenu from '@/components/DrawerMenu';
 import GeneratingDot from '@/components/GeneratingDot';
 import MessageActions from '@/components/MessageActions';
+import ReferenceSheet from '@/components/ReferenceSheet';
 import SourcesPill from '@/components/SourcesPill';
 import SourcesSheet, { type Source } from '@/components/SourcesSheet';
 import UserMessage from '@/components/UserMessage';
@@ -75,15 +79,28 @@ const SOURCES: Source[] = [
   },
 ];
 
+const ANSWER_TEXT = ANSWER.map((block) =>
+  block.parts
+    .map((part) => (typeof part === 'string' ? part : `[${part.cite}]`))
+    .join(''),
+).join('\n');
+
 type Phase = 'searching' | 'streaming' | 'done' | 'stopped';
 
 export default function ChatScreen() {
   const router = useRouter();
-  const { question } = useLocalSearchParams<{ question?: string }>();
+  const { question, document: documentParam } = useLocalSearchParams<{
+    question?: string;
+    document?: string;
+  }>();
 
   const [phase, setPhase] = useState<Phase>('searching');
   const [wordCount, setWordCount] = useState(0);
   const [sourcesVisible, setSourcesVisible] = useState(false);
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [referenceLabel, setReferenceLabel] = useState<string | null>(null);
+  const [attachVisible, setAttachVisible] = useState(false);
+  const [attachment, setAttachment] = useState<string | null>(documentParam || null);
 
   const isGenerating = phase === 'searching' || phase === 'streaming';
   const partialText = STREAM_WORDS.slice(0, wordCount).join(' ');
@@ -130,6 +147,7 @@ export default function ChatScreen() {
 
       <ChatHeader
         title="Passage en ING5"
+        onMenuPress={() => setDrawerVisible(true)}
         onNewChatPress={() => router.replace('/new-chat')}
       />
 
@@ -142,7 +160,10 @@ export default function ChatScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          <UserMessage text={question ?? DEFAULT_QUESTION} />
+          <UserMessage
+            text={question ?? DEFAULT_QUESTION}
+            attachmentName={documentParam ? documentParam : undefined}
+          />
 
           {isGenerating && (
             <View style={styles.generating}>
@@ -170,14 +191,37 @@ export default function ChatScreen() {
 
           {phase === 'done' && (
             <View style={styles.answer}>
-              <AnswerMessage blocks={ANSWER} />
+              <AnswerMessage
+                blocks={ANSWER}
+                onCitePress={(cite) => setReferenceLabel(cite)}
+              />
               <View style={styles.sources}>
                 <SourcesPill
                   count={SOURCES.length}
                   onPress={() => setSourcesVisible(true)}
                 />
               </View>
-              <MessageActions />
+              <MessageActions
+                answerText={ANSWER_TEXT}
+                onRegenerate={() => {
+                  setPhase('searching');
+                  setWordCount(0);
+                }}
+                onOpenSources={() => setSourcesVisible(true)}
+                onSave={() =>
+                  Alert.alert(
+                    'Réponse enregistrée',
+                    'Vous pouvez la retrouver dans vos réponses enregistrées.',
+                    [
+                      { text: 'Fermer', style: 'cancel' },
+                      {
+                        text: 'Voir',
+                        onPress: () => router.push('/saved'),
+                      },
+                    ],
+                  )
+                }
+              />
             </View>
           )}
         </ScrollView>
@@ -186,7 +230,16 @@ export default function ChatScreen() {
           <ChatInput
             isGenerating={isGenerating}
             onStop={() => setPhase('stopped')}
-            onSend={(text) => router.setParams({ question: text })}
+            onAttachPress={() => setAttachVisible(true)}
+            attachmentName={attachment}
+            onRemoveAttachment={() => setAttachment(null)}
+            onSend={(text) => {
+              router.setParams({
+                question: text,
+                document: attachment ?? '',
+              });
+              setAttachment(null);
+            }}
           />
           <Text style={styles.disclaimer}>
             About-us peut se tromper. Vérifiez les sources.
@@ -199,6 +252,27 @@ export default function ChatScreen() {
         sources={SOURCES}
         onClose={() => setSourcesVisible(false)}
         onSelect={onSelectSource}
+      />
+
+      <DrawerMenu visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
+
+      <ReferenceSheet
+        visible={referenceLabel !== null}
+        citeLabel={referenceLabel ?? ''}
+        onClose={() => setReferenceLabel(null)}
+        onOpenDocument={() => {
+          setReferenceLabel(null);
+          router.push('/document');
+        }}
+      />
+
+      <AttachDocumentSheet
+        visible={attachVisible}
+        onClose={() => setAttachVisible(false)}
+        onSelect={(doc) => {
+          setAttachment(doc.name);
+          setAttachVisible(false);
+        }}
       />
     </SafeAreaView>
   );
