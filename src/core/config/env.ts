@@ -9,7 +9,6 @@ function optional(value: string | undefined) {
 
 export const env = {
   apiUrl: optional(process.env.EXPO_PUBLIC_API_URL),
-  espaceId: optional(process.env.EXPO_PUBLIC_ESPACE_ID),
   googleWebClientId: optional(process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID),
   googleIosClientId: optional(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID),
 } as const;

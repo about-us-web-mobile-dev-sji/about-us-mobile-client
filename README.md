@@ -14,8 +14,8 @@ Set it in your ignored `.env` or `.env.local`; do not commit the value.
 `EXPO_PUBLIC_API_URL` is the API origin (the API currently has no global URL
 prefix). Use `http://10.0.2.2:3000` from the Android emulator, `http://localhost:3000`
 from the iOS simulator, or the reachable LAN/HTTPS address on a physical device.
-Set `EXPO_PUBLIC_ESPACE_ID` to a UUID the signed-in user is authorized to access;
-the media-list endpoint requires it.
+There is no space to configure: the backend lists the documents of every space
+the signed-in user may read.
 
 The app uses Google's native sign-in flow. Set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`
 to a **Web application** OAuth client ID; the backend's `GOOGLE_ALLOWED_AUDIENCES`
@@ -114,7 +114,7 @@ Restart Metro with `npx expo start -c` after changing the Tailwind config.
 | Google sign-in | `POST /auth/mobile/login/google`; the returned access/refresh tokens are stored securely on iOS/Android. |
 | Chat and regenerate | `POST /chat` sends a question and optional resource UUID; answers and retrieved references are scoped to the signed-in student's spaces. The backend persists successful turns and returns the conversation ID and title. |
 | Chat history | `GET /chat/conversations` lists the signed-in user's conversations; `GET /chat/conversations/:id` restores one; `PATCH /chat/conversations/:id` saves its edited title. |
-| Documents, search results and attach-document sheet | `GET /mediatheque?espaceId=…` (and optional `search`); tapping a resource opens its URL. |
+| Documents, search results and attach-document sheet | `GET /mediatheque` (optional `search`; the backend picks the user's readable spaces); tapping a resource opens its URL. |
 | Sign out | `POST /auth/mobile/logout`; local tokens are removed even if the API call fails. Authenticated requests renew an expired access token through `POST /auth/mobile/refresh`. |
 | Settings profile | `GET /auth/me`; account email and role are loaded from the active session. |
 

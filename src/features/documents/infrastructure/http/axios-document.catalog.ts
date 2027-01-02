@@ -6,19 +6,18 @@ import type { DocumentCatalog } from '@/src/features/documents/domain/ports/docu
 import type { MediaListDto } from '@/src/features/documents/infrastructure/http/dto/media.dto';
 import { toDocument } from '@/src/features/documents/infrastructure/http/mappers/document.mapper';
 
-/** Adaptateur HTTP du port DocumentCatalog : GET /mediatheque de l'espace configuré. */
+/**
+ * Adaptateur HTTP du port DocumentCatalog : GET /mediatheque sans espace.
+ * Le backend renvoie les documents de tous les espaces que l'utilisateur peut lire.
+ */
 export class AxiosDocumentCatalog implements DocumentCatalog {
-  constructor(
-    private readonly http: AxiosInstance,
-    private readonly spaceId: string | undefined,
-  ) {}
+  constructor(private readonly http: AxiosInstance) {}
 
   async list(search?: string): Promise<Document[]> {
-    if (!this.spaceId) throw new Error('Configurez EXPO_PUBLIC_ESPACE_ID pour charger les documents.');
     let body: MediaListDto;
     try {
       const { data } = await this.http.get<MediaListDto>('/mediatheque', {
-        params: { espaceId: this.spaceId, ...(search ? { search } : {}) },
+        params: search ? { search } : {},
       });
       body = data;
     } catch (error) {
