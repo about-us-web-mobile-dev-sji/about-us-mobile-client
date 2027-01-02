@@ -5,7 +5,7 @@ import type {
   Conversation,
   Document,
   Message,
-} from '@/src/features/offline/domain/offline.models';
+} from '@/src/features/offline/domain/models/offline.models';
 
 export type { Citation, Conversation, Document, Message };
 

@@ -1,6 +1,6 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import { localDatabase } from '@/src/features/offline/infrastructure/local-database';
-import type { Document } from '@/src/features/offline/domain/offline.models';
+import type { Document } from '@/src/features/offline/domain/models/offline.models';
 
 class OfflineDocumentService {
   private documentDirectory = `${FileSystem.documentDirectory}offline-documents/`;
