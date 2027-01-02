@@ -4,8 +4,11 @@ import type { ReferenceDto } from '@/src/features/chat/infrastructure/http/dto/r
 export type ChatResponseDto = {
   message: { role: 'model'; content: string };
   references?: ReferenceDto[];
-  title?: string;
+  title: string;
   conversationId: string;
-  userMessageId: string;
-  modelMessageId: string;
+  /** Question enregistrée, pour la réécrire ou régénérer sa réponse. */
+  questionId: string;
+  /** Réponse enregistrée. */
+  messageId: string;
+  model?: string;
 };

@@ -24,8 +24,8 @@ export function toAnswer(dto: ChatResponseDto): Answer {
   return {
     conversationId: dto.conversationId,
     title: dto.title,
-    questionMessageId: dto.userMessageId,
-    answerMessageId: dto.modelMessageId,
+    questionMessageId: dto.questionId,
+    answerMessageId: dto.messageId,
     text: dto.message.content,
     sources: toSources(dto.references),
   };

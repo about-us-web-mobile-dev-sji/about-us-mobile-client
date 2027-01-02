@@ -11,6 +11,12 @@ export function toConversationSummary(dto: ConversationSummaryDto): Conversation
   return { id: dto.id, title: dto.title, updatedAt: dto.updatedAt, isPinned: Boolean(dto.pinnedAt) };
 }
 
+function toAttachment(message: SavedMessageDto): Turn['attachment'] {
+  const documentId = message.params?.resourceIds?.[0];
+  if (!documentId) return undefined;
+  return { documentId, documentName: message.params?.resourceName ?? 'Document' };
+}
+
 /** Regroupe les messages enregistrés en tours : chaque réponse suit sa question. */
 function toTurns(messages: SavedMessageDto[]): Turn[] {
   const turns: Turn[] = [];
@@ -24,10 +30,7 @@ function toTurns(messages: SavedMessageDto[]): Turn[] {
         answer: '',
         sources: [],
         status: 'answered',
-        attachment:
-          message.resourceId
-            ? { documentId: message.resourceId, documentName: message.resourceName ?? 'Document' }
-            : undefined,
+        attachment: toAttachment(message),
       });
       continue;
     }
@@ -36,11 +39,11 @@ function toTurns(messages: SavedMessageDto[]): Turn[] {
     turn.answerMessageId = message.id;
     turn.answer = message.content;
     turn.answeredAt = message.createdAt;
-    turn.sources = toSources(message.sources);
+    turn.sources = toSources(message.references);
   }
   return turns;
 }
 
 export function toConversation(dto: ConversationDto): Conversation {
-  return { ...toConversationSummary(dto), turns: toTurns(dto.messages) };
+  return { ...toConversationSummary(dto.conversation), turns: toTurns(dto.messages) };
 }

@@ -5,12 +5,15 @@ import type { Conversation, ConversationSummary } from '@/src/features/chat/doma
 import type { ConversationRepository } from '@/src/features/chat/domain/ports/conversation.repository';
 import type {
   ConversationDto,
+  ConversationPageDto,
   ConversationSummaryDto,
 } from '@/src/features/chat/infrastructure/http/dto/conversation.dto';
 import {
   toConversation,
   toConversationSummary,
 } from '@/src/features/chat/infrastructure/http/mappers/conversation.mapper';
+
+const MAX_PAGE_SIZE = 100;
 
 const path = (conversationId: string) => `/chat/conversations/${encodeURIComponent(conversationId)}`;
 
@@ -20,8 +23,11 @@ export class AxiosConversationRepository implements ConversationRepository {
 
   async list(): Promise<ConversationSummary[]> {
     try {
-      const { data } = await this.http.get<ConversationSummaryDto[]>('/chat/conversations');
-      return data.map(toConversationSummary);
+      // L'API pagine (20 par défaut) : on demande la page maximale qu'elle accepte.
+      const { data } = await this.http.get<ConversationPageDto>('/chat/conversations', {
+        params: { limit: MAX_PAGE_SIZE },
+      });
+      return data.items.map(toConversationSummary);
     } catch (error) {
       throw toHttpError(error);
     }
