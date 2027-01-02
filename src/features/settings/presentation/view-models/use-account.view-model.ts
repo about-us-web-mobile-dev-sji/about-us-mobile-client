@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { authModule } from '@/src/app.module';
 import type { CurrentUser } from '@/src/features/auth';
+import { useDialog } from '@/src/shared/ui/dialog/dialog.context';
 
 /** « SUPER_ADMIN » → « super admin » ; sans rôle, un libellé neutre. */
 function roleLabel(user: CurrentUser | null) {
@@ -12,6 +12,7 @@ function roleLabel(user: CurrentUser | null) {
 
 /** Compte affiché dans les paramètres, et déconnexion. */
 export function useAccountViewModel() {
+  const dialog = useDialog();
   const router = useRouter();
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -39,13 +40,13 @@ export function useAccountViewModel() {
     try {
       await authModule.signOut.execute();
     } catch (cause) {
-      Alert.alert(
+      dialog.alert(
         'Déconnexion du serveur impossible',
         cause instanceof Error ? cause.message : 'La session locale a été supprimée.',
       );
     }
     router.replace('/login');
-  }, [router]);
+  }, [dialog, router]);
 
   return { user, loading, error, role: roleLabel(user), signOut };
 }

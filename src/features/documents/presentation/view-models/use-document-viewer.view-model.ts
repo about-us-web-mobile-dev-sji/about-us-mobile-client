@@ -1,14 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Linking, Share } from 'react-native';
+import { Linking, Share } from 'react-native';
 
 import { documentsModule } from '@/src/app.module';
+import { errorMessage } from '@/src/core/errors/error-message';
+import { useDialog } from '@/src/shared/ui/dialog/dialog.context';
 
 type Params = { resourceId?: string; title?: string; url?: string };
-
-function alertError(title: string, error: unknown, fallback: string) {
-  Alert.alert(title, error instanceof Error ? error.message : fallback);
-}
 
 /**
  * Fiche d'un document : son lien (donné par l'écran précédent ou retrouvé dans la
@@ -16,6 +14,7 @@ function alertError(title: string, error: unknown, fallback: string) {
  */
 export function useDocumentViewerViewModel() {
   const router = useRouter();
+  const dialog = useDialog();
   const { resourceId, title, url } = useLocalSearchParams<Params>();
   const [documentUrl, setDocumentUrl] = useState(url || '');
   const [error, setError] = useState<string | null>(null);
@@ -40,17 +39,17 @@ export function useDocumentViewerViewModel() {
 
   const open = useCallback(async () => {
     if (!documentUrl) {
-      Alert.alert('Document indisponible', error ?? 'Le lien du document est absent.');
+      dialog.alert('Document indisponible', error ?? 'Le lien du document est absent.');
       return;
     }
     await Linking.openURL(documentUrl).catch((cause: unknown) =>
-      alertError('Ouverture impossible', cause, 'Le lien du document n’a pas pu être ouvert.'),
+      dialog.alert('Ouverture impossible', errorMessage(cause, 'Le lien du document n’a pas pu être ouvert.')),
     );
-  }, [documentUrl, error]);
+  }, [dialog, documentUrl, error]);
 
   const download = useCallback(() => {
-    Alert.alert('Téléchargement indisponible', 'Le téléchargement des documents hors ligne n’est pas encore pris en charge.');
-  }, []);
+    dialog.alert('Téléchargement indisponible', 'Le téléchargement des documents hors ligne n’est pas encore pris en charge.');
+  }, [dialog]);
 
   const showActions = useCallback(() => setActionsVisible(true), []);
   const hideActions = useCallback(() => setActionsVisible(false), []);
@@ -58,13 +57,13 @@ export function useDocumentViewerViewModel() {
   const share = useCallback(async () => {
     setActionsVisible(false);
     if (!resourceId || !documentUrl) {
-      Alert.alert('Partager', 'Aucun lien de document disponible.');
+      dialog.alert('Partager', 'Aucun lien de document disponible.');
       return;
     }
     await Share.share({ message: documentUrl }).catch((cause: unknown) =>
-      alertError('Partage impossible', cause, 'Le lien n’a pas pu être partagé.'),
+      dialog.alert('Partage impossible', errorMessage(cause, 'Le lien n’a pas pu être partagé.')),
     );
-  }, [documentUrl, resourceId]);
+  }, [dialog, documentUrl, resourceId]);
 
   const askAbout = useCallback(() => {
     setActionsVisible(false);

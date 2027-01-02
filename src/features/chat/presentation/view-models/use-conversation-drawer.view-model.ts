@@ -1,15 +1,13 @@
 import * as Haptics from 'expo-haptics';
 import { useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 import { chatModule } from '@/src/app.module';
 import { sortConversations, type ConversationSummary } from '@/src/features/chat/domain/models/conversation';
+import { errorMessage } from '@/src/core/errors/error-message';
 import type { ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
-
-function alertError(title: string, error: unknown, fallback: string) {
-  Alert.alert(title, error instanceof Error ? error.message : fallback);
-}
+import { useDialog } from '@/src/shared/ui/dialog/dialog.context';
 
 /**
  * Menu latéral : historique rechargé à chaque ouverture, menu d'une conversation
@@ -21,6 +19,11 @@ export function useConversationDrawerViewModel(
   activeConversationId?: string,
 ) {
   const router = useRouter();
+  const dialog = useDialog();
+  const alertError = useCallback(
+    (title: string, error: unknown, fallback: string) => dialog.alert(title, errorMessage(error, fallback)),
+    [dialog],
+  );
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,7 +103,7 @@ export function useConversationDrawerViewModel(
       .catch((cause: unknown) =>
         alertError('Action indisponible', cause, "L'épinglage dépend du backend (endpoint PATCH /chat/conversations/:id/pin)."),
       );
-  }, [menu]);
+  }, [alertError, menu]);
 
   const startRename = useCallback(() => {
     if (!menu) return;
@@ -123,32 +126,28 @@ export function useConversationDrawerViewModel(
           alertError('Renommage impossible', cause, "Le nom de la conversation n'a pas pu être enregistré."),
         );
     },
-    [renaming],
+    [alertError, renaming],
   );
 
-  const confirmDelete = useCallback(() => {
+  const confirmDelete = useCallback(async () => {
     if (!menu) return;
     const { conversation } = menu;
     setMenu(null);
-    Alert.alert('Supprimer la conversation ?', 'Cette action est définitive.', [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Supprimer',
-        style: 'destructive',
-        onPress: () => {
-          void chatModule.deleteConversation
-            .execute(conversation.id)
-            .then(() => {
-              setConversations((current) => current.filter((item) => item.id !== conversation.id));
-              if (activeConversationId === conversation.id) go('/new-chat', true);
-            })
-            .catch((cause: unknown) =>
-              alertError('Suppression impossible', cause, "La conversation n'a pas pu être supprimée."),
-            );
-        },
-      },
-    ]);
-  }, [activeConversationId, go, menu]);
+    const confirmed = await dialog.confirm({
+      title: 'Supprimer la conversation ?',
+      message: 'Cette action est définitive.',
+      confirmLabel: 'Supprimer',
+      destructive: true,
+    });
+    if (!confirmed) return;
+    try {
+      await chatModule.deleteConversation.execute(conversation.id);
+      setConversations((current) => current.filter((item) => item.id !== conversation.id));
+      if (activeConversationId === conversation.id) go('/new-chat', true);
+    } catch (cause) {
+      alertError('Suppression impossible', cause, "La conversation n'a pas pu être supprimée.");
+    }
+  }, [activeConversationId, alertError, dialog, go, menu]);
 
   return {
     conversations,

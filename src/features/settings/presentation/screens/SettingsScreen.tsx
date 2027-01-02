@@ -14,7 +14,6 @@ import { useSettingsSheetsViewModel } from '@/src/features/settings/presentation
 import BottomSheet from '@/src/shared/ui/BottomSheet';
 import ScreenHeader from '@/src/shared/ui/ScreenHeader';
 import { Box } from '@/src/shared/ui/gluestack/box';
-import { Button, ButtonText } from '@/src/shared/ui/gluestack/button';
 import { Pressable } from '@/src/shared/ui/gluestack/pressable';
 import { Spinner } from '@/src/shared/ui/gluestack/spinner';
 import { Text } from '@/src/shared/ui/gluestack/text';
@@ -128,7 +127,7 @@ export default function SettingsScreen() {
 
           <SettingsSection title={t('settings.session.title')}>
             <Pressable
-              onPress={sheets.askLogout}
+              onPress={() => void sheets.askLogout()}
               accessibilityRole="button"
               className="h-12 flex-row items-center px-4 data-[active=true]:bg-card"
             >
@@ -175,21 +174,6 @@ export default function SettingsScreen() {
           onClose={sheets.hideInfo}
         >
           <Text className="px-4 pb-6 text-[15px] leading-[22px] text-muted-foreground">{sheets.info?.message}</Text>
-        </BottomSheet>
-
-        <BottomSheet
-          visible={sheets.logoutVisible}
-          title="Se déconnecter ?"
-          onClose={sheets.cancelLogout}
-        >
-          <VStack className="px-4 pb-4">
-            <Text className="pb-3 text-sm leading-5 text-muted-foreground">
-              Vous devrez vous reconnecter avec votre compte Google pour accéder à nouveau aux services.
-            </Text>
-            <Button variant="destructive" className="min-h-12 rounded-xl" onPress={sheets.confirmLogout}>
-              <ButtonText className="text-base font-semibold text-white">Se déconnecter</ButtonText>
-            </Button>
-          </VStack>
         </BottomSheet>
       </SafeAreaView>
     </Box>

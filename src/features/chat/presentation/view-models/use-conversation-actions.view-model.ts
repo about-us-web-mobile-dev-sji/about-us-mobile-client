@@ -1,19 +1,22 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Keyboard, Share } from 'react-native';
+import { Keyboard, Share } from 'react-native';
 
 import { chatModule } from '@/src/app.module';
 import type { ConversationViewModel } from '@/src/features/chat/presentation/view-models/use-conversation.view-model';
 import { formatConversationForSharing } from '@/src/features/chat/presentation/formatters/conversation-share.formatter';
+import { errorMessage } from '@/src/core/errors/error-message';
 import type { ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
-
-function showError(title: string, error: unknown) {
-  Alert.alert(title, error instanceof Error ? error.message : 'Veuillez réessayer.');
-}
+import { useDialog } from '@/src/shared/ui/dialog/dialog.context';
 
 /** Menu « … » de l'en-tête : épingler, partager, renommer, supprimer la conversation. */
 export function useConversationActionsViewModel(conversation: ConversationViewModel) {
   const router = useRouter();
+  const dialog = useDialog();
+  const showError = useCallback(
+    (title: string, error: unknown) => dialog.alert(title, errorMessage(error, 'Veuillez réessayer.')),
+    [dialog],
+  );
   const { conversationId, summary, turns, applySummary, cancelPending } = conversation;
   const [menuAnchor, setMenuAnchor] = useState<ContextMenuAnchor | null>(null);
   const [renaming, setRenaming] = useState(false);
@@ -43,13 +46,13 @@ export function useConversationActionsViewModel(conversation: ConversationViewMo
       .execute(conversationId, summary.isPinned)
       .then((updated) => applySummary({ isPinned: updated.isPinned }))
       .catch((error: unknown) => showError('Épinglage impossible', error));
-  }, [applySummary, conversationId, summary.isPinned]);
+  }, [applySummary, conversationId, showError, summary.isPinned]);
 
   const share = useCallback(() => {
     void Share.share({ message: formatConversationForSharing(summary.title, turns) }).catch(
       (error: unknown) => showError('Partage impossible', error),
     );
-  }, [summary.title, turns]);
+  }, [showError, summary.title, turns]);
 
   const startRename = useCallback(() => setRenaming(true), []);
   const cancelRename = useCallback(() => setRenaming(false), []);
@@ -65,28 +68,26 @@ export function useConversationActionsViewModel(conversation: ConversationViewMo
         })
         .catch((error: unknown) => showError('Renommage impossible', error));
     },
-    [applySummary, conversationId],
+    [applySummary, conversationId, showError],
   );
 
-  const confirmDelete = useCallback(() => {
+  const confirmDelete = useCallback(async () => {
     if (!conversationId) return;
-    Alert.alert('Supprimer la conversation ?', 'Cette action est définitive.', [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Supprimer',
-        style: 'destructive',
-        onPress: () => {
-          void chatModule.deleteConversation
-            .execute(conversationId)
-            .then(() => {
-              cancelPending();
-              router.replace('/new-chat');
-            })
-            .catch((error: unknown) => showError('Suppression impossible', error));
-        },
-      },
-    ]);
-  }, [cancelPending, conversationId, router]);
+    const confirmed = await dialog.confirm({
+      title: 'Supprimer la conversation ?',
+      message: 'Cette action est définitive.',
+      confirmLabel: 'Supprimer',
+      destructive: true,
+    });
+    if (!confirmed) return;
+    try {
+      await chatModule.deleteConversation.execute(conversationId);
+      cancelPending();
+      router.replace('/new-chat');
+    } catch (error) {
+      showError('Suppression impossible', error);
+    }
+  }, [cancelPending, conversationId, dialog, router, showError]);
 
   return {
     menuAnchor,

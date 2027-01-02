@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import type { CurrentUser } from '@/src/features/auth';
+import { useDialog } from '@/src/shared/ui/dialog/dialog.context';
 
 export type InfoTopic = 'account' | 'session' | 'notifications' | 'offline' | 'history';
 
@@ -45,11 +46,11 @@ type Account = {
   signOut: () => Promise<void>;
 };
 
-/** Panneaux d'information et confirmation de déconnexion des paramètres. */
+/** Panneaux d'information des paramètres et confirmation de déconnexion. */
 export function useSettingsSheetsViewModel(account: Account) {
   const { user, role, error, signOut } = account;
+  const dialog = useDialog();
   const [info, setInfo] = useState<Info | null>(null);
-  const [logoutVisible, setLogoutVisible] = useState(false);
 
   const showInfo = useCallback(
     (topic: InfoTopic) => setInfo(infoFor(topic, user, role, error)),
@@ -57,12 +58,16 @@ export function useSettingsSheetsViewModel(account: Account) {
   );
   const hideInfo = useCallback(() => setInfo(null), []);
 
-  const askLogout = useCallback(() => setLogoutVisible(true), []);
-  const cancelLogout = useCallback(() => setLogoutVisible(false), []);
-  const confirmLogout = useCallback(() => {
-    setLogoutVisible(false);
-    void signOut();
-  }, [signOut]);
+  /** Déconnexion après confirmation. */
+  const askLogout = useCallback(async () => {
+    const confirmed = await dialog.confirm({
+      title: 'Se déconnecter ?',
+      message: 'Vous devrez vous reconnecter avec votre compte Google pour accéder à nouveau aux services.',
+      confirmLabel: 'Se déconnecter',
+      destructive: true,
+    });
+    if (confirmed) await signOut();
+  }, [dialog, signOut]);
 
-  return { info, showInfo, hideInfo, logoutVisible, askLogout, cancelLogout, confirmLogout };
+  return { info, showInfo, hideInfo, askLogout };
 }

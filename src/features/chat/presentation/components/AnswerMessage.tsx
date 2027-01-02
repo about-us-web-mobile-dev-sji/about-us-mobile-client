@@ -1,6 +1,7 @@
 import AnswerParts from '@/src/features/chat/presentation/components/AnswerParts';
 import type { AnswerBlock } from '@/src/features/chat/presentation/formatters/answer-blocks.formatter';
 import type { ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
+import { useElementAnchor } from '@/src/shared/ui/use-element-anchor';
 import { Box } from '@/src/shared/ui/gluestack/box';
 import { HStack } from '@/src/shared/ui/gluestack/hstack';
 import { Pressable } from '@/src/shared/ui/gluestack/pressable';
@@ -22,6 +23,7 @@ const HEADING_CLASS = {
 
 /** Réponse de l'assistant : titres, paragraphes, listes ; appui long pour le menu. */
 export default function AnswerMessage({ blocks, onCitePress, onLongPress, highlighted }: Props) {
+  const { ref: answerRef, measure: measureAnswer } = useElementAnchor();
   const content = (
     <VStack className="gap-3">
       {blocks.map((block, index) => {
@@ -48,11 +50,10 @@ export default function AnswerMessage({ blocks, onCitePress, onLongPress, highli
   if (!onLongPress) return content;
 
   return (
+    <Box ref={answerRef}>
     <Pressable
-      onLongPress={(event) => {
-        const { pageX, pageY } = event.nativeEvent;
-        onLongPress({ x: pageX - 1, y: pageY - 1, width: 2, height: 2 });
-      }}
+      // Le menu s'ancre sous la réponse (ou au-dessus s'il n'y a pas la place).
+      onLongPress={() => measureAnswer(onLongPress)}
       delayLongPress={350}
       className={highlighted ? 'opacity-90' : undefined}
       accessibilityRole="button"
@@ -60,5 +61,6 @@ export default function AnswerMessage({ blocks, onCitePress, onLongPress, highli
     >
       {content}
     </Pressable>
+    </Box>
   );
 }

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { settingsModule } from '@/src/app.module';
 import {
@@ -7,9 +6,11 @@ import {
   DEFAULT_PREFERENCES,
   type AnswerStyle,
 } from '@/src/features/settings/domain/models/preferences';
+import { useDialog } from '@/src/shared/ui/dialog/dialog.context';
 
 /** Préférences de l'appareil et choix du style de réponse. */
 export function usePreferencesViewModel() {
+  const dialog = useDialog();
   const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -24,7 +25,7 @@ export function usePreferencesViewModel() {
       })
       .catch((error: unknown) => {
         if (active) {
-          Alert.alert(
+          dialog.alert(
             'Préférences indisponibles',
             error instanceof Error ? error.message : 'Impossible de lire les préférences locales.',
           );
@@ -36,7 +37,7 @@ export function usePreferencesViewModel() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [dialog]);
 
   const openAnswerStylePicker = useCallback(() => setPickerVisible(true), []);
   const closeAnswerStylePicker = useCallback(() => setPickerVisible(false), []);
@@ -48,7 +49,7 @@ export function usePreferencesViewModel() {
       try {
         setPreferences(await settingsModule.updatePreferences.execute(preferences, { answerStyle }));
       } catch (error) {
-        Alert.alert(
+        dialog.alert(
           'Enregistrement impossible',
           error instanceof Error ? error.message : 'La préférence n’a pas pu être enregistrée.',
         );
@@ -56,7 +57,7 @@ export function usePreferencesViewModel() {
         setSaving(false);
       }
     },
-    [preferences],
+    [dialog, preferences],
   );
 
   return {

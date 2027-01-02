@@ -1,9 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 import { authModule } from '@/src/app.module';
+import { errorMessage } from '@/src/core/errors/error-message';
 import { GoogleSignInCancelledError } from '@/src/features/auth/domain/errors/google-sign-in-cancelled.error';
+import { useDialog } from '@/src/shared/ui/dialog/dialog.context';
 
 const CANCELLED_HELP =
   'Google n’a pas renvoyé de jeton après le choix du compte. Si cela se reproduit, vérifiez que le client OAuth Android correspond au package de l’application et au SHA-1 du certificat de ce build, et que le client Web est dans le même projet Google Cloud.';
@@ -17,15 +19,16 @@ const MISSING_CONFIGURATION =
 export function useLoginViewModel() {
   const router = useRouter();
   const { reason } = useLocalSearchParams<{ reason?: string }>();
+  const dialog = useDialog();
   const [signingIn, setSigningIn] = useState(false);
 
   // Arrivée depuis une session expirée : on le dit une fois.
   useEffect(() => {
     if (typeof reason === 'string' && reason.length > 0) {
-      Alert.alert('Session expirée', reason);
+      dialog.alert('Session expirée', reason);
       router.setParams({ reason: undefined });
     }
-  }, [reason, router]);
+  }, [dialog, reason, router]);
 
   const signIn = useCallback(async () => {
     if (signingIn) return;
@@ -35,21 +38,18 @@ export function useLoginViewModel() {
       router.replace('/new-chat');
     } catch (error) {
       if (error instanceof GoogleSignInCancelledError) {
-        Alert.alert('Connexion Google interrompue', CANCELLED_HELP);
+        dialog.alert('Connexion Google interrompue', CANCELLED_HELP);
       } else {
-        Alert.alert(
-          'Connexion impossible',
-          error instanceof Error ? error.message : 'La connexion Google a échoué.',
-        );
+        dialog.alert('Connexion impossible', errorMessage(error, 'La connexion Google a échoué.'));
       }
     } finally {
       setSigningIn(false);
     }
-  }, [router, signingIn]);
+  }, [dialog, router, signingIn]);
 
   const explainMissingConfiguration = useCallback(() => {
-    Alert.alert('Configuration requise', MISSING_CONFIGURATION);
-  }, []);
+    dialog.alert('Configuration requise', MISSING_CONFIGURATION);
+  }, [dialog]);
 
   return {
     googleConfigured: authModule.googleSignInAvailable,
