@@ -11,6 +11,7 @@ import { VStack } from '@/src/shared/ui/gluestack/vstack';
 type Props = {
   blocks: AnswerBlock[];
   onCitePress?: (index: number) => void;
+  citationLabel?: (index: number) => string;
   onLongPress?: (anchor: ContextMenuAnchor) => void;
   highlighted?: boolean;
 };
@@ -22,13 +23,13 @@ const HEADING_CLASS = {
 } as const;
 
 /** Réponse de l'assistant : titres, paragraphes, listes ; appui long pour le menu. */
-export default function AnswerMessage({ blocks, onCitePress, onLongPress, highlighted }: Props) {
+export default function AnswerMessage({ blocks, onCitePress, citationLabel, onLongPress, highlighted }: Props) {
   const { ref: answerRef, measure: measureAnswer } = useElementAnchor();
   const content = (
     <VStack className="gap-3">
       {blocks.map((block, index) => {
         if (block.type === 'heading') {
-          return <AnswerParts key={index} parts={block.parts} onCitePress={onCitePress} className={HEADING_CLASS[block.level]} />;
+          return <AnswerParts key={index} parts={block.parts} onCitePress={onCitePress} citationLabel={citationLabel} className={HEADING_CLASS[block.level]} />;
         }
         if (block.type === 'ordered' || block.type === 'bullet') {
           return (
@@ -37,12 +38,12 @@ export default function AnswerMessage({ blocks, onCitePress, onLongPress, highli
                 {block.type === 'ordered' ? `${block.number}.` : '•'}
               </Text>
               <Box className="flex-1">
-                <AnswerParts parts={block.parts} onCitePress={onCitePress} />
+                <AnswerParts parts={block.parts} onCitePress={onCitePress} citationLabel={citationLabel} />
               </Box>
             </HStack>
           );
         }
-        return <AnswerParts key={index} parts={block.parts} onCitePress={onCitePress} />;
+        return <AnswerParts key={index} parts={block.parts} onCitePress={onCitePress} citationLabel={citationLabel} />;
       })}
     </VStack>
   );

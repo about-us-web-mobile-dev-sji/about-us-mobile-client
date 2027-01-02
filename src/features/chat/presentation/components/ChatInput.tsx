@@ -53,7 +53,7 @@ export default function ChatInput({
       ) : null}
 
       <HStack
-        className="items-center gap-3 rounded-[30px] border border-border bg-card pl-5 pr-3"
+        className="items-center gap-3 rounded-[30px] border border-border bg-field pl-5 pr-3"
         style={{ minHeight: 60, height: Math.max(60, input.height + 20) }}
       >
         <IconButton

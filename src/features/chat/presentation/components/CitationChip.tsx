@@ -10,7 +10,7 @@ export default function CitationChip({ label, onPress }: Props) {
       accessibilityRole={onPress ? 'link' : undefined}
       accessibilityLabel={`Ouvrir la référence ${label}`}
       suppressHighlighting
-      className={`rounded bg-primary/10 text-[13px] font-bold leading-[19px] ${onPress ? 'text-primary' : 'text-muted-foreground'}`}
+      className={`rounded-md bg-tint text-xs font-medium leading-[19px] ${onPress ? 'text-primary' : 'text-muted-foreground'}`}
     >
       {` ${label} `}
     </Text>

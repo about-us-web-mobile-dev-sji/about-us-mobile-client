@@ -8,12 +8,14 @@ import { Text } from '@/src/shared/ui/gluestack/text';
 
 type Props = {
   conversation: ConversationSummary;
+  /** Conversation ouverte : titre en bleu. */
+  active?: boolean;
   onPress: (conversation: ConversationSummary) => void;
   onLongPress: (conversation: ConversationSummary, anchor: ContextMenuAnchor) => void;
 };
 
 /** Ligne de l'historique : épinglée ou non, titre sur une ligne. */
-export default function ConversationItem({ conversation, onPress, onLongPress }: Props) {
+export default function ConversationItem({ conversation, active = false, onPress, onLongPress }: Props) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -27,12 +29,8 @@ export default function ConversationItem({ conversation, onPress, onLongPress }:
       accessibilityLabel={`Ouvrir ${conversation.title}`}
       className="min-h-11 flex-row items-center px-4 data-[active=true]:bg-card"
     >
-      <Ionicons
-        name={conversation.isPinned ? 'pin' : 'chatbubble-ellipses-outline'}
-        size={18}
-        color={conversation.isPinned ? colors.primary : colors.textMuted}
-      />
-      <Text className="ml-3 min-w-0 flex-1 text-sm text-foreground" numberOfLines={1}>
+      {conversation.isPinned ? <Ionicons name="pin" size={16} color={colors.primary} style={{ marginRight: 8 }} /> : null}
+      <Text className={`min-w-0 flex-1 text-base ${active ? 'text-primary' : 'text-foreground'}`} numberOfLines={1}>
         {conversation.title}
       </Text>
     </Pressable>

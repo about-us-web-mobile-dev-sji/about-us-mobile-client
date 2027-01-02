@@ -7,6 +7,7 @@ import MessageActions from '@/src/features/chat/presentation/components/MessageA
 import SourcesPill from '@/src/features/chat/presentation/components/SourcesPill';
 import UserMessage from '@/src/features/chat/presentation/components/UserMessage';
 import { formatAnswer } from '@/src/features/chat/presentation/formatters/answer-blocks.formatter';
+import { formatCitationLabel } from '@/src/features/chat/presentation/formatters/source.formatter';
 import type { ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
 import { Box } from '@/src/shared/ui/gluestack/box';
 import { HStack } from '@/src/shared/ui/gluestack/hstack';
@@ -89,6 +90,7 @@ export default function TurnView({
               highlighted={answerHighlighted}
               onLongPress={(anchor) => onAnswerLongPress(turn, anchor)}
               onCitePress={(number) => onCitePress(turn, number)}
+              citationLabel={(number) => formatCitationLabel(turn.sources, number)}
             />
           ) : (
             <Text className="mt-5 text-sm text-muted-foreground">Le service n’a pas renvoyé de réponse.</Text>

@@ -20,7 +20,7 @@ export default function EmptyState({ icon, title, description, actionLabel, onAc
   const { colors } = useTheme();
   return (
     <VStack className="flex-1 items-center justify-center px-8 pb-12">
-      <Box className="h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+      <Box className="h-16 w-16 items-center justify-center rounded-full bg-tint">
         <Ionicons name={icon} size={30} color={colors.primary} />
       </Box>
       <Heading className="mt-5 text-center text-lg font-bold text-foreground">{title}</Heading>

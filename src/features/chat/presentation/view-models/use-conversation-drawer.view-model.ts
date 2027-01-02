@@ -3,11 +3,13 @@ import { useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { chatModule } from '@/src/app.module';
+import { authModule, chatModule } from '@/src/app.module';
 import { sortConversations, type ConversationSummary } from '@/src/features/chat/domain/models/conversation';
 import { errorMessage } from '@/src/core/errors/error-message';
 import type { ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
 import { useDialog } from '@/src/shared/ui/dialog/dialog.context';
+import type { CurrentUser } from '@/src/features/auth';
+import { groupConversations } from '@/src/features/chat/presentation/formatters/conversation-groups.formatter';
 
 /**
  * Menu latéral : historique rechargé à chaque ouverture, menu d'une conversation
@@ -30,6 +32,14 @@ export function useConversationDrawerViewModel(
   const [reloadCount, setReloadCount] = useState(0);
   const [menu, setMenu] = useState<{ conversation: ConversationSummary; anchor: ContextMenuAnchor } | null>(null);
   const [renaming, setRenaming] = useState<ConversationSummary | null>(null);
+  const [query, setQuery] = useState('');
+  const [user, setUser] = useState<CurrentUser | null>(null);
+
+  // Profil affiché en bas du menu.
+  useEffect(() => {
+    if (!visible || user) return;
+    authModule.getCurrentUser.execute().then(setUser).catch(() => {});
+  }, [user, visible]);
 
   useEffect(() => {
     if (!visible) return;
@@ -151,6 +161,10 @@ export function useConversationDrawerViewModel(
 
   return {
     conversations,
+    groups: groupConversations(conversations, query),
+    query,
+    setQuery,
+    user,
     loading: visible && !loaded,
     error,
     reload,

@@ -25,7 +25,7 @@ export default function SearchScreen() {
         <ScreenHeader title="Recherche" onBack={() => router.back()} />
 
         <Box className="px-4 pb-2 pt-1">
-          <Input className="h-12 gap-2 rounded-3xl border-0 bg-card px-4">
+          <Input className="h-12 gap-2 rounded-3xl border border-border bg-field px-4">
             <InputSlot>
               <Ionicons name="search-outline" size={20} color={colors.textMuted} />
             </InputSlot>

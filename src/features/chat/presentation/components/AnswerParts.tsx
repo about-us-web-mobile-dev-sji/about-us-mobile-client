@@ -11,18 +11,20 @@ const FORMAT_CLASS = {
 type Props = {
   parts: AnswerPart[];
   onCitePress?: (index: number) => void;
+  /** Texte affiché pour la citation n° `index`. */
+  citationLabel?: (index: number) => string;
   className?: string;
 };
 
 /** Une ligne de réponse : texte mis en forme et numéros de sources cliquables. */
-export default function AnswerParts({ parts, onCitePress, className = 'text-base leading-[25px] text-foreground' }: Props) {
+export default function AnswerParts({ parts, onCitePress, citationLabel = String, className = 'text-base leading-[25px] text-foreground' }: Props) {
   return (
     <Text className={className}>
       {parts.map((part, index) =>
         part.type === 'citation' ? (
           <CitationChip
             key={`citation-${index}`}
-            label={String(part.index)}
+            label={citationLabel(part.index)}
             onPress={onCitePress ? () => onCitePress(part.index) : undefined}
           />
         ) : (

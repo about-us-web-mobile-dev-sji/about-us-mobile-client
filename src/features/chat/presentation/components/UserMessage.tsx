@@ -45,7 +45,7 @@ export default function UserMessage({ text, attachmentName, onLongPress, highlig
           // Le menu s'ancre sous la bulle (ou au-dessus s'il n'y a pas la place).
           onLongPress={() => onLongPress && measureBubble(onLongPress)}
           delayLongPress={350}
-          className={`rounded-[22px] bg-primary/10 px-4 py-2.5 ${highlighted ? 'opacity-90' : ''}`}
+          className={`rounded-[22px] bg-tint px-4 py-2.5 ${highlighted ? 'opacity-90' : ''}`}
           accessibilityRole={onLongPress ? 'button' : undefined}
           accessibilityLabel="Message utilisateur"
         >

@@ -14,7 +14,7 @@ type Props = {
 export default function MessageEditor({ initialValue, onCancel, onSubmit }: Props) {
   const editor = useMessageEditor(initialValue);
   return (
-    <VStack className="self-stretch rounded-[22px] bg-primary/10 p-3">
+    <VStack className="self-stretch rounded-[22px] bg-tint p-3">
       <Textarea className="h-auto max-h-40 border-0 bg-transparent">
         <TextareaInput
           value={editor.value}
