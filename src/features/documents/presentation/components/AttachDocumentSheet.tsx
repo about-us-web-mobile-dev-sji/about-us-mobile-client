@@ -12,7 +12,7 @@ import BottomSheet from '@/src/shared/ui/BottomSheet';
 import Pressable from '@/src/shared/ui/InteractivePressable';
 import PdfIcon from '@/src/shared/ui/PdfIcon';
 import { Colors } from '@/src/core/theme/colors';
-import type { SchoolResource } from '@/services/api/mediatheque';
+import type { SchoolResource } from '@/src/features/documents/infrastructure/mediatheque.api';
 
 type Props = {
   visible: boolean;

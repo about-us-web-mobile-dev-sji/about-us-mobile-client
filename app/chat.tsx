@@ -19,7 +19,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AnswerMessage from '@/components/AnswerMessage';
-import AttachDocumentSheet from '@/components/AttachDocumentSheet';
+import { AttachDocumentSheet } from '@/src/features/documents';
 import ChatHeader from '@/components/ChatHeader';
 import ChatInput from '@/components/ChatInput';
 import ContextMenu, { type ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
@@ -43,7 +43,7 @@ import {
   type SavedChatMessage,
 } from '@/services/api/chat';
 import { formatAnswer } from '@/services/chat/format-answer';
-import { listSchoolResources, type SchoolResource } from '@/services/api/mediatheque';
+import { listSchoolResources, type SchoolResource } from '@/src/features/documents';
 
 type TurnPhase = 'searching' | 'done' | 'stopped' | 'error';
 

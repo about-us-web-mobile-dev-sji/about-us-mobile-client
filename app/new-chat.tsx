@@ -11,13 +11,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppLogo from '@/src/shared/ui/AppLogo';
-import AttachDocumentSheet from '@/components/AttachDocumentSheet';
+import { AttachDocumentSheet } from '@/src/features/documents';
 import ChatHeader from '@/components/ChatHeader';
 import ChatInput from '@/components/ChatInput';
 import DrawerMenu from '@/components/DrawerMenu';
 import SuggestionChip from '@/components/SuggestionChip';
 import { Colors } from '@/src/core/theme/colors';
-import { listSchoolResources, type SchoolResource } from '@/services/api/mediatheque';
+import { listSchoolResources, type SchoolResource } from '@/src/features/documents';
 
 const SUGGESTIONS = ['Conditions de passage en ING5', 'Résumer le règlement'];
 
