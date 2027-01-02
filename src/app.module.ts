@@ -30,5 +30,5 @@ export const authModule = createAuthModule({
 installAuthInterceptor(http, authModule.accessTokenSource);
 
 export const chatModule = createChatModule({ http });
-export const documentsModule = createDocumentsModule({ http, spaceId: env.espaceId });
+export const documentsModule = createDocumentsModule({ http });
 export const settingsModule = createSettingsModule();

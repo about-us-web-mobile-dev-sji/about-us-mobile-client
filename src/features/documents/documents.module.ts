@@ -6,8 +6,8 @@ import { SearchDocuments } from '@/src/features/documents/application/use-cases/
 import { AxiosDocumentCatalog } from '@/src/features/documents/infrastructure/http/axios-document.catalog';
 
 /** Composition de la feature documents. */
-export function createDocumentsModule({ http, spaceId }: { http: AxiosInstance; spaceId?: string }) {
-  const catalog = new AxiosDocumentCatalog(http, spaceId);
+export function createDocumentsModule({ http }: { http: AxiosInstance }) {
+  const catalog = new AxiosDocumentCatalog(http);
   return {
     listDocuments: new ListDocuments(catalog),
     searchDocuments: new SearchDocuments(catalog),
