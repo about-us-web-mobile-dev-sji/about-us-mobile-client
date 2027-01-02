@@ -1,11 +1,5 @@
 import { useNetInfo } from '@react-native-community/netinfo';
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { createContext, useContext, useMemo } from 'react';
 
 export type NetworkStatus = {
   isConnected: boolean;
@@ -23,19 +17,15 @@ const NetworkContext = createContext<NetworkContextValue | null>(null);
 
 export function NetworkProvider({ children }: { children: React.ReactNode }) {
   const netInfo = useNetInfo();
-  const [status, setStatus] = useState<NetworkStatus>({
-    isConnected: netInfo.isConnected ?? false,
-    isInternetReachable: netInfo.isInternetReachable ?? null,
-    type: netInfo.type ?? null,
-  });
-
-  useEffect(() => {
-    setStatus({
+  // Dérivé de NetInfo à chaque rendu : pas d'état en double à resynchroniser.
+  const status = useMemo<NetworkStatus>(
+    () => ({
       isConnected: netInfo.isConnected ?? false,
       isInternetReachable: netInfo.isInternetReachable ?? null,
       type: netInfo.type ?? null,
-    });
-  }, [netInfo]);
+    }),
+    [netInfo.isConnected, netInfo.isInternetReachable, netInfo.type],
+  );
 
   const isOnline = useMemo(() => {
     return status.isConnected && status.isInternetReachable !== false;

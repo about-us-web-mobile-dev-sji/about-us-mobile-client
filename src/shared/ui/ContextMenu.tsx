@@ -43,9 +43,13 @@ export default function ContextMenu({ visible, anchor, header, items, onClose, i
   const [opacity] = useState(() => new Animated.Value(0));
   const [scale] = useState(() => new Animated.Value(0.95));
 
+  const shouldShow = Boolean(visible && anchor);
+  // Monte le menu dès le rendu où il doit s'afficher (ajustement d'état pendant le rendu,
+  // plutôt qu'un setState dans l'effet) ; le démontage attend la fin de l'animation.
+  if (shouldShow && !mounted) setMounted(true);
+
   useEffect(() => {
-    if (visible && anchor) {
-      setMounted(true);
+    if (shouldShow) {
       opacity.setValue(0);
       scale.setValue(0.95);
       Animated.parallel([
@@ -57,7 +61,7 @@ export default function ContextMenu({ visible, anchor, header, items, onClose, i
         if (finished) setMounted(false);
       });
     }
-  }, [visible, anchor, mounted, opacity, scale]);
+  }, [shouldShow, anchor, mounted, opacity, scale]);
 
   if (!mounted || !anchor) return null;
 

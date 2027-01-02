@@ -114,7 +114,7 @@ class ShareService {
   /**
    * Copier une réponse avec formatage
    */
-  async copyAnswer(content: string, citations?: Array<{ title: string; pageNumber: number }>): Promise<boolean> {
+  async copyAnswer(content: string, citations?: { title: string; pageNumber: number }[]): Promise<boolean> {
     try {
       let text = content;
 
@@ -138,7 +138,7 @@ class ShareService {
    */
   async shareAnswer(
     content: string,
-    citations?: Array<{ title: string; pageNumber: number }>,
+    citations?: { title: string; pageNumber: number }[],
     title?: string,
   ): Promise<boolean> {
     try {
@@ -162,7 +162,7 @@ class ShareService {
   /**
    * Copier une conversation entière
    */
-  async copyConversation(messages: Array<{ role: 'user' | 'assistant'; content: string }>): Promise<boolean> {
+  async copyConversation(messages: { role: 'user' | 'assistant'; content: string }[]): Promise<boolean> {
     try {
       let text = 'Conversation\n\n';
 
@@ -182,7 +182,7 @@ class ShareService {
    * Partager une conversation
    */
   async shareConversation(
-    messages: Array<{ role: 'user' | 'assistant'; content: string }>,
+    messages: { role: 'user' | 'assistant'; content: string }[],
     title?: string,
   ): Promise<boolean> {
     try {
@@ -204,7 +204,7 @@ class ShareService {
    * Exporter une conversation au format JSON
    */
   async exportConversationJSON(
-    messages: Array<{ role: 'user' | 'assistant'; content: string; createdAt: number }>,
+    messages: { role: 'user' | 'assistant'; content: string; createdAt: number }[],
     title: string,
   ): Promise<boolean> {
     try {

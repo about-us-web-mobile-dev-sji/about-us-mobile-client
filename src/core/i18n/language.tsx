@@ -13,8 +13,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { TFunction } from 'i18next';
-import type { Resource } from 'i18next';
+import type { Resource, TFunction } from 'i18next';
 
 import en from '@/src/core/i18n/locales/en.json';
 import fr from '@/src/core/i18n/locales/fr.json';
@@ -39,6 +38,8 @@ const resources = LANGUAGES.reduce<Resource>((result, entry) => {
   return result;
 }, {});
 
+// i18next.use est la méthode de l'instance par défaut, pas l'export nommé `use`.
+// eslint-disable-next-line import/no-named-as-default-member
 void i18next.use(initReactI18next).init({
   resources,
   lng: 'fr',
