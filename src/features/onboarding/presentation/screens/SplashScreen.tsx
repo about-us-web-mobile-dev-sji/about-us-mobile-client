@@ -1,48 +1,24 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
-import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import AppLogo from '@/src/shared/ui/AppLogo';
-import { Colors } from '@/src/core/theme/colors';
 import { useSplashViewModel } from '@/src/features/onboarding/presentation/view-models/use-splash.view-model';
+import AppLogo from '@/src/shared/ui/AppLogo';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { Heading } from '@/src/shared/ui/gluestack/heading';
+import { Text } from '@/src/shared/ui/gluestack/text';
+import { VStack } from '@/src/shared/ui/gluestack/vstack';
 
 export default function SplashScreen() {
-  useThemedStyles(styles);
   useSplashViewModel();
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <AppLogo width={64} />
-        <Text style={styles.title}>About-us</Text>
-        <Text style={styles.tagline}>Vos documents. Des réponses fiables.</Text>
-      </View>
-    </SafeAreaView>
+    <Box className="flex-1 bg-background">
+      <SafeAreaView style={{ flex: 1 }}>
+        <VStack className="flex-1 items-center justify-center px-6">
+          <AppLogo width={64} />
+          <Heading className="mt-7 text-[30px] font-bold tracking-tight text-foreground">About-us</Heading>
+          <Text className="mt-2.5 text-center text-sm text-muted-foreground">Vos documents. Des réponses fiables.</Text>
+        </VStack>
+      </SafeAreaView>
+    </Box>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-  },
-  title: {
-    marginTop: 28,
-    fontSize: 30,
-    fontWeight: '700',
-    letterSpacing: -0.5,
-    color: Colors.textPrimary,
-  },
-  tagline: {
-    marginTop: 10,
-    fontSize: 14,
-    textAlign: 'center',
-    color: Colors.textSecondary,
-  },
-});

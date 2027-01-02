@@ -1,70 +1,20 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
-import { Image } from 'expo-image';
-import { StyleSheet, Text, View } from 'react-native';
+import { Button, ButtonText } from '@/src/shared/ui/gluestack/button';
+import { Image } from '@/src/shared/ui/gluestack/image';
 
-import Pressable from '@/src/shared/ui/InteractivePressable';
-import { Colors } from '@/src/core/theme/colors';
+type Props = { label: string; onPress: () => void; disabled?: boolean };
 
-type Props = {
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-};
-
+/** Bouton « Se connecter avec Google ». */
 export default function GoogleButton({ label, onPress, disabled = false }: Props) {
-  useThemedStyles(styles);
   return (
-    <View style={styles.shadow}>
-      <Pressable
-        onPress={onPress}
-        disabled={disabled}
-        accessibilityRole="button"
-        accessibilityState={{ disabled }}
-        style={({ pressed }) => [
-          styles.button,
-          disabled && styles.disabled,
-          pressed && !disabled && styles.pressed,
-        ]}
-      >
-        <Image
-          source={require('@/assets/images/google-g.png')}
-          style={styles.icon}
-          contentFit="contain"
-        />
-        <Text style={styles.label}>{label}</Text>
-      </Pressable>
-    </View>
+    <Button
+      variant="outline"
+      onPress={onPress}
+      isDisabled={disabled}
+      accessibilityState={{ disabled }}
+      className="h-12 justify-start gap-3 rounded-[14px] border-border bg-background pl-5 shadow-sm data-[active=true]:opacity-70 data-[disabled=true]:opacity-55"
+    >
+      <Image source={require('@/assets/images/google-g.png')} size="none" className="h-5 w-5" resizeMode="contain" alt="" />
+      <ButtonText className="text-[15px] font-semibold text-foreground">{label}</ButtonText>
+    </Button>
   );
 }
-
-const styles = StyleSheet.create({
-  shadow: {
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: Colors.background,
-    shadowColor: '#1B2133',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  button: {
-    height: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: 20,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.background,
-  },
-  pressed: { opacity: 0.7 },
-  disabled: { opacity: 0.55 },
-  icon: { width: 20, height: 20 },
-  label: {
-    marginLeft: 12,
-    fontSize: 15,
-    fontWeight: '600',
-    color: Colors.textPrimary,
-  },
-});
