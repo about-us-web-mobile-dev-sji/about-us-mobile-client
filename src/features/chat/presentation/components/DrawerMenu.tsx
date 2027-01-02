@@ -115,8 +115,8 @@ export default function DrawerMenu({ visible, onClose, activeConversationId }: P
               accessibilityLabel="Paramètres"
               className="h-16 flex-row items-center gap-3 px-4 data-[active=true]:bg-card"
             >
-              <Avatar className="h-8 w-8">
-                <AvatarImage source={require('@/assets/images/avatar.png')} alt="" />
+              <Avatar className="overflow-hidden" style={{ width: 32, height: 32 }}>
+                <AvatarImage source={require('@/assets/images/avatar.png')} alt="" style={{ width: 32, height: 32, borderRadius: 16 }} />
               </Avatar>
               <VStack className="min-w-0 flex-1">
                 <Text className="text-[15px] font-medium text-foreground" numberOfLines={1}>

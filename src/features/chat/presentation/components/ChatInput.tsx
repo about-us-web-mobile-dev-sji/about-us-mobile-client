@@ -54,7 +54,7 @@ export default function ChatInput({
 
       <HStack
         className="items-center gap-3 rounded-[30px] border border-border bg-field pl-5 pr-3"
-        style={{ minHeight: 60, height: Math.max(60, input.height + 20) }}
+        style={{ minHeight: 56, height: Math.max(56, input.height + 16) }}
       >
         <IconButton
           onPress={onAttachPress}
