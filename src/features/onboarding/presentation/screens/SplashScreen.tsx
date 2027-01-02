@@ -1,48 +1,14 @@
 import { useThemedStyles } from '@/src/core/theme/theme';
-import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppLogo from '@/src/shared/ui/AppLogo';
 import { Colors } from '@/src/core/theme/colors';
-import { hasStoredSession } from '@/src/features/auth';
-
-const SPLASH_DURATION_MS = 1000;
+import { useSplashViewModel } from '@/src/features/onboarding/presentation/view-models/use-splash.view-model';
 
 export default function SplashScreen() {
   useThemedStyles(styles);
-  const router = useRouter();
-
-  useEffect(() => {
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    const redirect = async () => {
-      const startedAt = Date.now();
-      let target: '/new-chat' | '/walkthrough' = '/walkthrough';
-
-      try {
-        target = (await hasStoredSession()) ? '/new-chat' : '/walkthrough';
-      } catch {
-        target = '/walkthrough';
-      }
-
-      const remaining = Math.max(0, SPLASH_DURATION_MS - (Date.now() - startedAt));
-      timer = setTimeout(() => {
-        if (!cancelled) {
-          router.replace(target);
-        }
-      }, remaining);
-    };
-
-    void redirect();
-
-    return () => {
-      cancelled = true;
-      if (timer) clearTimeout(timer);
-    };
-  }, [router]);
+  useSplashViewModel();
 
   return (
     <SafeAreaView style={styles.container}>

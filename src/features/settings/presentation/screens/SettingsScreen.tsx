@@ -18,7 +18,7 @@ import ScreenHeader from '@/src/shared/ui/ScreenHeader';
 import SettingsRow from '@/src/features/settings/presentation/components/SettingsRow';
 import SettingsSection from '@/src/features/settings/presentation/components/SettingsSection';
 import { Colors } from '@/src/core/theme/colors';
-import { authRepository, useCurrentUser } from '@/src/features/auth';
+import { useAccountViewModel } from '@/src/features/settings/presentation/view-models/use-account.view-model';
 import type { AppPreferences } from '@/src/features/settings/domain/preferences';
 import { usePreferences } from '@/src/features/settings/application/use-preferences';
 import { useLanguage } from '@/src/core/i18n/language';
@@ -47,7 +47,13 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { preference: themePreference, colors } = useTheme();
   const { language, t } = useLanguage();
-  const { user, loading: profileLoading, error: profileError } = useCurrentUser();
+  const {
+    user,
+    loading: profileLoading,
+    error: profileError,
+    role: userRole,
+    signOut,
+  } = useAccountViewModel();
   const {
     preferences,
     loading: preferencesLoading,
@@ -85,22 +91,10 @@ export default function SettingsScreen() {
     setPicker(null);
   };
 
-  const onLogout = async () => {
+  const onLogout = () => {
     setLogoutVisible(false);
-    try {
-      await authRepository.signOut();
-    } catch (cause) {
-      Alert.alert(
-        'Déconnexion du serveur impossible',
-        cause instanceof Error ? cause.message : 'La session locale a été supprimée.',
-      );
-    }
-    router.replace('/login');
+    void signOut();
   };
-
-  const userRole = user?.globalRole
-    ? user.globalRole.toLowerCase().replace(/_/g, ' ')
-    : 'Compte connecté';
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -291,7 +285,7 @@ export default function SettingsScreen() {
             Vous devrez vous reconnecter avec votre compte Google pour accéder à nouveau aux services.
           </Text>
           <Pressable
-            onPress={() => void onLogout()}
+            onPress={onLogout}
             accessibilityRole="button"
             style={({ pressed }) => [
               styles.confirmLogout,

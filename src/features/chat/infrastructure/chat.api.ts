@@ -1,5 +1,23 @@
-import { ApiError } from '@/src/core/api/client';
-import { authenticatedRequest } from '@/src/core/api/authenticated-request';
+import { http } from '@/src/app.module';
+import { HttpError, toHttpError } from '@/src/core/http/http-error';
+
+// Passage provisoire à axios : cet adaptateur est réécrit à l'étape suivante.
+async function authenticatedRequest<T>(
+  url: string,
+  init: { method?: string; body?: string; signal?: AbortSignal } = {},
+): Promise<T> {
+  try {
+    const { data } = await http.request<T>({
+      url,
+      method: init.method ?? 'GET',
+      data: init.body,
+      signal: init.signal,
+    });
+    return data;
+  } catch (error) {
+    throw toHttpError(error);
+  }
+}
 import type {
   ChatAnswer,
   ChatConversation,
@@ -39,7 +57,7 @@ function postChat(messages: ChatTurn[], options: ChatOptions) {
 export function sendChat(messages: ChatTurn[], options: ChatOptions = {}) {
   return postChat(messages, options).catch((error: unknown) => {
     const isUnsupportedTitleField =
-      error instanceof ApiError &&
+      error instanceof HttpError &&
       error.status === 400 &&
       /generateTitle/i.test(error.message) &&
       /(should not exist|unknown|not allowed)/i.test(error.message);
