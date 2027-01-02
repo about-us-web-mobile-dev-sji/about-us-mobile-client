@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import BottomSheet from '@/src/shared/ui/BottomSheet';
-import SourceItem from '@/components/SourceItem';
+import SourceItem from '@/src/features/chat/presentation/components/SourceItem';
 import { Colors } from '@/src/core/theme/colors';
 
 export type Source = {

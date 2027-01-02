@@ -29,7 +29,7 @@ import {
   renameChatConversation,
   setChatConversationPinned,
   type ChatConversationSummary,
-} from '@/services/api/chat';
+} from '@/src/features/chat/infrastructure/chat.api';
 
 type Props = {
   visible: boolean;

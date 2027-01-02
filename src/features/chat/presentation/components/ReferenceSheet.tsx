@@ -5,7 +5,7 @@ import BottomSheet from '@/src/shared/ui/BottomSheet';
 import Pressable from '@/src/shared/ui/InteractivePressable';
 import PdfIcon from '@/src/shared/ui/PdfIcon';
 import { Colors } from '@/src/core/theme/colors';
-import type { Source } from '@/components/SourcesSheet';
+import type { Source } from '@/src/features/chat/presentation/components/SourcesSheet';
 
 type Props = {
   visible: boolean;
