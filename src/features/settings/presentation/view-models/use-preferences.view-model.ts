@@ -60,7 +60,21 @@ export function usePreferencesViewModel() {
     [dialog, preferences],
   );
 
+  const setWifiOnly = useCallback(
+    async (wifiOnly: boolean) => {
+      setPreferences((current) => ({ ...current, wifiOnly }));
+      try {
+        setPreferences(await settingsModule.updatePreferences.execute(preferences, { wifiOnly }));
+      } catch (error) {
+        setPreferences((current) => ({ ...current, wifiOnly: !wifiOnly }));
+        dialog.alert('Enregistrement impossible', error instanceof Error ? error.message : 'La préférence n’a pas pu être enregistrée.');
+      }
+    },
+    [dialog, preferences],
+  );
+
   return {
+    setWifiOnly,
     preferences,
     busy: loading || saving,
     answerStyles: ANSWER_STYLES,

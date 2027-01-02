@@ -64,7 +64,7 @@ export default function SettingsScreen() {
             />
             <SettingsRow
               icon="phone-portrait-outline"
-              label="Session de cet appareil"
+              label="Sessions actives"
               value={user ? 'Active' : 'Indisponible'}
               onPress={() => sheets.showInfo('session')}
             />
@@ -96,8 +96,7 @@ export default function SettingsScreen() {
             </Text>
             <SettingsRow
               icon="notifications-outline"
-              label="Notifications push"
-              value="Non configurées"
+              label="Notifications"
               onPress={() => sheets.showInfo('notifications')}
             />
           </SettingsSection>
@@ -110,9 +109,9 @@ export default function SettingsScreen() {
             />
             <SettingsRow
               icon="wifi-outline"
-              label="Téléchargement Wi-Fi uniquement"
-              value="Indisponible"
-              onPress={() => sheets.showInfo('offline')}
+              label="Wi-Fi uniquement"
+              switchValue={preferences.preferences.wifiOnly}
+              onSwitchChange={(value) => void preferences.setWifiOnly(value)}
             />
           </SettingsSection>
 

@@ -7,7 +7,6 @@ import ChoiceOption from '@/src/features/settings/presentation/components/Choice
 import { useAppearanceViewModel } from '@/src/features/settings/presentation/view-models/use-appearance.view-model';
 import ScreenHeader from '@/src/shared/ui/ScreenHeader';
 import { Box } from '@/src/shared/ui/gluestack/box';
-import { Heading } from '@/src/shared/ui/gluestack/heading';
 import { Text } from '@/src/shared/ui/gluestack/text';
 import { VStack } from '@/src/shared/ui/gluestack/vstack';
 
@@ -20,11 +19,11 @@ export default function AppearanceScreen() {
       <SafeAreaView style={{ flex: 1 }}>
         <ScreenHeader title={t('appearance.title')} onBack={() => router.back()} backAccessibilityLabel={t('appearance.back')} />
 
-        <ScrollView contentContainerClassName="px-5 pb-8">
+        <ScrollView contentContainerClassName="px-4 pb-8">
           <Text className="mb-7 mt-2 text-[15px] leading-[22px] text-muted-foreground">{t('appearance.subtitle')}</Text>
 
-          <Heading className="mb-3 text-lg font-bold text-foreground">{t('appearance.theme.title')}</Heading>
-          <VStack className="gap-2.5">
+          <Text className="mb-1 text-[13px] text-subtle">{t('appearance.theme.title')}</Text>
+          <VStack>
             {themeOptions.map((option) => {
               const selected = theme === option.value;
               return (
@@ -46,8 +45,8 @@ export default function AppearanceScreen() {
             {t('appearance.theme.currentMode', { mode: t(`appearance.mode.${mode}`) })}
           </Text>
 
-          <Heading className="mb-3 text-lg font-bold text-foreground">{t('appearance.language.title')}</Heading>
-          <VStack className="gap-2.5">
+          <Text className="mb-1 mt-6 text-[13px] text-subtle">{t('appearance.language.title')}</Text>
+          <VStack>
             {languageOptions.map((option) => {
               const selected = language === option.code;
               return (
