@@ -74,6 +74,8 @@ Other rules:
 
 - A screen declares no function: it reads its view models and passes callbacks
   to components. No `Alert`, network call or computation in a screen.
+- Messages and confirmations use `useDialog()` (`src/shared/ui/dialog`, gluestack
+  AlertDialog), never React Native's `Alert`.
 - The domain does not speak the API's language: `nom`, `typeFichier`,
   `pinnedAt`, `model` stay in DTOs; mappers translate them.
 - A feature imports another feature only through its `index.ts`;
