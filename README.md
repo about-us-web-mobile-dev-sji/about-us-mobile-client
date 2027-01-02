@@ -44,6 +44,7 @@ src/core/             technical code loaded once: api (HTTP client, tokens,
                       storage (SecureStore), device (network, share…)
 src/shared/ui/        generic components with no API calls (BottomSheet,
                       IconButton, ScreenHeader…)
+src/shared/ui/gluestack/  gluestack-ui v5 components (copied, editable)
 src/features/
   auth/               Google sign-in, sign-out, current user
   onboarding/         splash and walkthrough screens
@@ -73,6 +74,23 @@ Rules (checked by `npm run lint`, see `eslint.config.js`):
 - `src/core` and `src/shared` never import a feature; `src/shared/ui` never
   calls the API.
 - `EXPO_PUBLIC_*` variables are read only in `src/core/config/env.ts`.
+
+## UI kit: gluestack-ui
+
+gluestack-ui v5 is styled with NativeWind 4 (Tailwind CSS 3): `className`
+works on React Native components. Its components are copied into
+`src/shared/ui/gluestack/` (path set in `gluestack-ui.config.json`) and can be
+edited there. Add one with:
+
+```bash
+npx gluestack-ui@latest add <component>
+```
+
+`GluestackUIProvider` wraps the app in `app/_layout.tsx` and follows the app's
+light/dark mode. Configuration: `tailwind.config.js`, `global.css`,
+`babel.config.js`, `metro.config.js` (`withNativeWind`). Restart Metro with
+`npx expo start -c` after changing the Tailwind config, and rebuild the dev
+client once (`react-native-svg` is a new native module).
 
 ## Interface-to-API connections
 

@@ -1,3 +1,5 @@
+import '@/global.css';
+
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { setBackgroundColorAsync } from 'expo-system-ui';
@@ -6,6 +8,7 @@ import { useEffect } from 'react';
 
 import { LanguageProvider } from '@/src/core/i18n/language';
 import { ThemeProvider, useTheme } from '@/src/core/theme/theme';
+import { GluestackUIProvider } from '@/src/shared/ui/gluestack/gluestack-ui-provider';
 
 function RootStack() {
   const { mode, colors } = useTheme();
@@ -17,7 +20,7 @@ function RootStack() {
   }, [colors.background]);
 
   return (
-    <>
+    <GluestackUIProvider mode={mode}>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -36,7 +39,7 @@ function RootStack() {
         <Stack.Screen name="new-chat" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="chat" options={{ animation: 'fade', gestureEnabled: false }} />
       </Stack>
-    </>
+    </GluestackUIProvider>
   );
 }
 
