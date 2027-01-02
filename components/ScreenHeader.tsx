@@ -1,27 +1,34 @@
+import { useTheme } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import IconButton from '@/components/IconButton';
-import { Colors } from '@/constants/colors';
 
 type Props = {
   title: string;
   onBack: () => void;
+  backAccessibilityLabel?: string;
 };
 
-export default function ScreenHeader({ title, onBack }: Props) {
+export default function ScreenHeader({
+  title,
+  onBack,
+  backAccessibilityLabel = 'Retour',
+}: Props) {
+  const { colors } = useTheme();
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <IconButton
         onPress={onBack}
         size={44}
         style={styles.back}
         accessibilityRole="button"
-        accessibilityLabel="Retour"
+        accessibilityLabel={backAccessibilityLabel}
       >
-        <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
+        <Ionicons name="chevron-back" size={24} color={colors.text} />
       </IconButton>
-      <Text style={styles.title} numberOfLines={1}>
+      <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
         {title}
       </Text>
     </View>
@@ -42,6 +49,5 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17,
     fontWeight: '700',
-    color: Colors.textPrimary,
   },
 });

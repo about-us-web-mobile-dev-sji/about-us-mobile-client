@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -12,6 +13,7 @@ type Props = {
 const ICON_COLORS = ['#E5232D', '#E5232D', '#2F6FE0'];
 
 export default function SourcesPill({ count, onPress }: Props) {
+  useThemedStyles(styles);
   const visibleIcons = ICON_COLORS.slice(0, Math.min(count, ICON_COLORS.length));
 
   return (

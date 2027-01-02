@@ -1,4 +1,5 @@
 ﻿import { Ionicons } from '@expo/vector-icons';
+import { useThemedStyles } from '@/services/theme';
 import * as Haptics from 'expo-haptics';
 import { useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -37,8 +38,15 @@ type Props = {
 };
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
+type DrawerRoute =
+  | '/search'
+  | '/saved'
+  | '/documents'
+  | '/offline-chat'
+  | '/settings';
 
 export default function DrawerMenu({ visible, onClose, activeConversationId }: Props) {
+  useThemedStyles(styles);
   const router = useRouter();
   const { width } = useWindowDimensions();
   const drawerWidth = Math.min(width * 0.84, 340);

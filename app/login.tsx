@@ -1,5 +1,5 @@
+import { useThemedStyles } from '@/services/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { GoogleAuth } from 'react-native-google-auth';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -11,6 +11,7 @@ import { Colors } from '@/constants/colors';
 import { signInWithGoogle } from '@/services/api/auth';
 
 export default function LoginScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const { reason } = useLocalSearchParams<{ reason?: string }>();
   const { height } = useWindowDimensions();
@@ -29,7 +30,6 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <View style={[styles.header, { marginTop: height * 0.17 }]}>
         <AppLogo width={48} />

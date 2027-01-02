@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import {
   ActivityIndicator,
   ScrollView,
@@ -30,6 +31,7 @@ export default function AttachDocumentSheet({
   error,
   onSelect,
 }: Props) {
+  useThemedStyles(styles);
   const { height } = useWindowDimensions();
 
   return (

@@ -1,6 +1,6 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { Colors } from '@/constants/colors';
 import { listSchoolResources, type SchoolResource } from '@/services/api/mediatheque';
 
 export default function DocumentsScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const [documents, setDocuments] = useState<SchoolResource[]>([]);
   const [loading, setLoading] = useState(true);
@@ -53,7 +54,6 @@ export default function DocumentsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <ScreenHeader title="Documents" onBack={() => router.back()} />
 

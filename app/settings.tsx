@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -26,9 +25,12 @@ import {
   savePreferences,
   type AppPreferences,
 } from '@/services/preferences';
+import { useLanguage } from '@/services/language';
+import { useTheme } from '@/services/theme';
 
 type UserProfile = Awaited<ReturnType<typeof getCurrentUser>>['user'];
-type PreferenceKey = 'appearance' | 'language' | 'answerStyle';
+// Appearance and language are handled by ThemeProvider / LanguageProvider (/settings/appearance).
+type PreferenceKey = 'answerStyle';
 type PreferenceOption = AppPreferences[PreferenceKey];
 
 type SettingPicker = {
@@ -39,16 +41,6 @@ type SettingPicker = {
 };
 
 const PICKERS: Record<PreferenceKey, Omit<SettingPicker, 'key'>> = {
-  appearance: {
-    title: 'Apparence',
-    description: 'Enregistré sur cet appareil. Le thème global sera disponible prochainement.',
-    options: ['Clair', 'Sombre', 'Système'],
-  },
-  language: {
-    title: 'Langue',
-    description: 'Enregistrée sur cet appareil. La traduction complète sera disponible prochainement.',
-    options: ['Français', 'English'],
-  },
   answerStyle: {
     title: 'Réponses de l’assistant',
     description: 'Enregistré sur cet appareil. Ce choix ne modifie pas encore les réponses du service.',
@@ -58,6 +50,8 @@ const PICKERS: Record<PreferenceKey, Omit<SettingPicker, 'key'>> = {
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const { preference: themePreference, colors } = useTheme();
+  const { language, t } = useLanguage();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -150,10 +144,8 @@ export default function SettingsScreen() {
     : 'Compte connecté';
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
-
-      <ScreenHeader title="Paramètres" onBack={() => router.back()} />
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <ScreenHeader title={t('settings.title')} onBack={() => router.back()} />
 
       <ScrollView contentContainerStyle={styles.content}>
         {profileLoading ? (
@@ -177,7 +169,7 @@ export default function SettingsScreen() {
           </Pressable>
         )}
 
-        <SettingsSection title="Votre compte" withDivider={false}>
+        <SettingsSection title={t('settings.account.title')} withDivider={false}>
           <SettingsRow
             icon="person-outline"
             label="Compte Google connecté"
@@ -206,18 +198,18 @@ export default function SettingsScreen() {
           />
         </SettingsSection>
 
-        <SettingsSection title="Préférences">
+        <SettingsSection title={t('settings.preferences.title')}>
           <SettingsRow
             icon="sunny-outline"
-            label="Apparence"
-            value={preferences.appearance}
-            onPress={() => openPicker('appearance')}
+            label={t('settings.preferences.appearance')}
+            value={t(`settings.themeValue.${themePreference}`)}
+            onPress={() => router.push('/settings/appearance')}
           />
           <SettingsRow
             icon="globe-outline"
-            label="Langue"
-            value={preferences.language}
-            onPress={() => openPicker('language')}
+            label={t('settings.preferences.language')}
+            value={t(`settings.languageValue.${language}`)}
+            onPress={() => router.push('/settings/appearance')}
           />
           <SettingsRow
             icon="sparkles-outline"
@@ -243,7 +235,7 @@ export default function SettingsScreen() {
           />
         </SettingsSection>
 
-        <SettingsSection title="Hors ligne">
+        <SettingsSection title={t('settings.offline.title')}>
           <SettingsRow
             icon="download-outline"
             label="Téléchargements et stockage"
@@ -262,7 +254,7 @@ export default function SettingsScreen() {
           />
         </SettingsSection>
 
-        <SettingsSection title="Confidentialité">
+        <SettingsSection title={t('settings.privacy.title')}>
           <SettingsRow
             icon="lock-closed-outline"
             label="Historique des conversations"
@@ -276,7 +268,7 @@ export default function SettingsScreen() {
           />
         </SettingsSection>
 
-        <SettingsSection title="Session">
+        <SettingsSection title={t('settings.session.title')}>
           <Pressable
             onPress={() => setLogoutVisible(true)}
             accessibilityRole="button"

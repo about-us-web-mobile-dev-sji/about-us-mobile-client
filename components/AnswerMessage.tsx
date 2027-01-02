@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 
 import CitationChip from '@/components/CitationChip';
@@ -44,6 +45,7 @@ function Parts({
 }
 
 export default function AnswerMessage({ blocks, onCitePress, onLongPress, highlighted }: Props) {
+  useThemedStyles(styles);
   const content = (
     <View style={styles.container}>
       {blocks.map((block, index) => {

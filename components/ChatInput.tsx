@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import {
@@ -31,6 +32,7 @@ export default function ChatInput({
   attachmentName,
   onRemoveAttachment,
 }: Props) {
+  useThemedStyles(styles);
   const [text, setText] = useState('');
   const [inputHeight, setInputHeight] = useState(40);
   const canSend = text.trim().length > 0 && !isGenerating;

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
@@ -11,6 +12,7 @@ import Animated, {
 import { Colors } from '@/constants/colors';
 
 export default function GeneratingDot() {
+  useThemedStyles(styles);
   const pulse = useSharedValue(1);
 
   useEffect(() => {

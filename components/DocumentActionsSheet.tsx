@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text } from 'react-native';
 
@@ -20,6 +21,7 @@ export default function DocumentActionsSheet({
   onShare,
   onAskAbout,
 }: Props) {
+  useThemedStyles(styles);
   const actions: { icon: IconName; label: string; onPress: () => void; danger?: boolean }[] = [
     { icon: 'share-outline', label: 'Partager le document', onPress: onShare },
     { icon: 'chatbubble-outline', label: 'Poser une question sur ce document', onPress: onAskAbout },

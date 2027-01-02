@@ -1,0 +1,156 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "retry": "Réessayer",
+    "back": "Retour",
+    "next": "Suivant",
+    "close": "Fermer",
+    "confirm": "Confirmer"
+  },
+  "appearance": {
+    "title": "Apparence",
+    "subtitle": "Choisissez le thème et la langue de l'application.",
+    "back": "Retour",
+    "theme": {
+      "title": "Thème",
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre",
+      "selected": "Sélectionné",
+      "currentMode": "Mode actif : {{mode}}"
+    },
+    "mode": {
+      "light": "clair",
+      "dark": "sombre"
+    },
+    "language": {
+      "title": "Langue",
+      "fr": "Français",
+      "en": "English"
+    },
+    "accessibility": {
+      "themeOption": "Thème {{label}}",
+      "themeOptionSelected": "Thème {{label}}, sélectionné",
+      "languageOption": "Langue {{label}}",
+      "languageOptionSelected": "Langue {{label}}, sélectionnée"
+    }
+  },
+  "index": {
+    "appearanceLink": "Apparence et langue"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "back": "Retour",
+    "account": {
+      "title": "Votre compte",
+      "googleAccount": "Compte Google connecté",
+      "activeSessions": "Sessions actives"
+    },
+    "preferences": {
+      "title": "Préférences",
+      "appearance": "Apparence",
+      "language": "Langue",
+      "assistantResponses": "Réponses de l'assistant",
+      "notifications": "Notifications"
+    },
+    "offline": {
+      "title": "Hors ligne",
+      "downloads": "Téléchargements et stockage",
+      "wifiOnly": "Wi-Fi uniquement"
+    },
+    "privacy": {
+      "title": "Confidentialité",
+      "keepHistory": "Conserver l'historique"
+    },
+    "session": {
+      "title": "Session",
+      "logout": "Se déconnecter",
+      "logoutConfirm": "Se déconnecter ?",
+      "logoutMessage": "Vous devrez vous reconnecter avec votre compte Google pour retrouver vos conversations.",
+      "cancel": "Annuler"
+    },
+    "themeValue": {
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre"
+    },
+    "languageValue": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "answerStyle": {
+      "concise": "Concis",
+      "balanced": "Équilibré",
+      "detailed": "Détaillé",
+      "title": "Réponses de l'assistant"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "message": "Recevoir une alerte quand une réponse est prête.",
+      "enable": "Activer",
+      "disable": "Désactiver",
+      "enabled": "Notifications activées",
+      "disabled": "Notifications désactivées"
+    },
+    "googleAccount": {
+      "title": "Compte Google connecté",
+      "student": "Étudiant"
+    },
+    "sessions": {
+      "title": "Sessions actives",
+      "count": "{{count}} session active",
+      "count_plural": "{{count}} sessions actives",
+      "currentDevice": "Cet appareil — connecté maintenant"
+    }
+  },
+  "chat": {
+    "title": "Chat",
+    "newChat": "Nouvelle conversation",
+    "send": "Envoyer",
+    "typeMessage": "Écrivez votre message...",
+    "empty": "Commencez une nouvelle conversation",
+    "offline": "Mode hors ligne",
+    "thinking": "Réflexion en cours...",
+    "retry": "Réessayer"
+  },
+  "documents": {
+    "title": "Documents",
+    "empty": "Aucun document",
+    "upload": "Téléverser",
+    "open": "Ouvrir",
+    "download": "Télécharger",
+    "delete": "Supprimer",
+    "share": "Partager",
+    "saved": "Enregistré"
+  },
+  "downloads": {
+    "title": "Téléchargements",
+    "storage": "Stockage",
+    "clear": "Vider",
+    "total": "Total",
+    "used": "Utilisé",
+    "available": "Disponible"
+  },
+  "search": {
+    "title": "Rechercher",
+    "placeholder": "Rechercher...",
+    "results": "Résultats",
+    "noResults": "Aucun résultat",
+    "searching": "Recherche..."
+  },
+  "login": {
+    "title": "Connexion",
+    "welcome": "Bienvenue",
+    "googleSignIn": "Se connecter avec Google",
+    "subtitle": "Connectez-vous pour accéder à vos conversations"
+  },
+  "profile": {
+    "student": "Étudiant",
+    "school": "{{school}} · {{role}}"
+  }
+}

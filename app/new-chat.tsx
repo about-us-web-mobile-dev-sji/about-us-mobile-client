@@ -1,5 +1,5 @@
+import { useThemedStyles } from '@/services/theme';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -22,6 +22,7 @@ import { listSchoolResources, type SchoolResource } from '@/services/api/mediath
 const SUGGESTIONS = ['Conditions de passage en ING5', 'Résumer le règlement'];
 
 export default function NewChatScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [attachVisible, setAttachVisible] = useState(false);
@@ -66,7 +67,6 @@ export default function NewChatScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <ChatHeader onMenuPress={() => setDrawerVisible(true)} />
 

@@ -1,5 +1,5 @@
+import { useThemedStyles } from '@/services/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
@@ -134,6 +134,7 @@ function restoreTurns(messages: SavedChatMessage[]): ConversationTurn[] {
 }
 
 export default function ChatScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const {
     question,
@@ -527,7 +528,6 @@ export default function ChatScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <ChatHeader
         title={

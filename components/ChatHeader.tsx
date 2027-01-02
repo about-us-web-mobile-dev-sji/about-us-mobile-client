@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -17,6 +18,7 @@ export default function ChatHeader({
   onNewChatPress,
   onMorePress,
 }: Props) {
+  useThemedStyles(styles);
   return (
     <View style={styles.container}>
       <View style={[styles.side, onMorePress && styles.wideSide]}>

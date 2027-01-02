@@ -1,5 +1,5 @@
+import { useThemedStyles } from '@/services/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -20,6 +20,7 @@ import { Colors } from '@/constants/colors';
 import { listSchoolResources } from '@/services/api/mediatheque';
 
 export default function DocumentScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const { resourceId, title, url } = useLocalSearchParams<{
     resourceId?: string;
@@ -77,7 +78,6 @@ export default function DocumentScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
 
       <SafeAreaView edges={['top']} style={styles.top}>
         <DocumentHeader

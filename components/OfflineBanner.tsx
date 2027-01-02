@@ -1,10 +1,14 @@
+import { useThemedStyles } from '@/services/theme';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Colors } from '@/constants/colors';
 
 type Props = { message: string };
 
-export default function OfflineBanner({ message }: Props) {
+export default function OfflineBanner({
+  message 
+}: Props) {
+  useThemedStyles(styles);
   return (
     <View style={styles.container} accessibilityRole="alert">
       <Text style={styles.text}>{message}</Text>

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -11,7 +12,10 @@ type Props = {
   onSearch?: () => void;
 };
 
-export default function DocumentHeader({ title, subtitle, onBack, onSearch }: Props) {
+export default function DocumentHeader({
+  title, subtitle, onBack, onSearch 
+}: Props) {
+  useThemedStyles(styles);
   return (
     <View style={styles.container}>
       <IconButton

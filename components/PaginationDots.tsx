@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { StyleSheet, View } from 'react-native';
 
 import { Colors } from '@/constants/colors';
@@ -7,7 +8,10 @@ type Props = {
   activeIndex: number;
 };
 
-export default function PaginationDots({ total, activeIndex }: Props) {
+export default function PaginationDots({
+  total, activeIndex 
+}: Props) {
+  useThemedStyles(styles);
   return (
     <View style={styles.row} accessibilityRole="progressbar">
       {Array.from({ length: total }).map((_, i) => (

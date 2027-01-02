@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export default function GoogleButton({ label, onPress, disabled = false }: Props) {
+  useThemedStyles(styles);
   return (
     <View style={styles.shadow}>
       <Pressable

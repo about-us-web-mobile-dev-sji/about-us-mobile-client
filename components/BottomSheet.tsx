@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -24,7 +25,10 @@ type Props = {
   children: ReactNode;
 };
 
-export default function BottomSheet({ visible, title, onClose, children }: Props) {
+export default function BottomSheet({
+  visible, title, onClose, children 
+}: Props) {
+  useThemedStyles(styles);
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [modalMounted, setModalMounted] = useState(false);

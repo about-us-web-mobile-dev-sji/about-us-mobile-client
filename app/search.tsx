@@ -1,6 +1,6 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -20,6 +20,7 @@ import { Colors } from '@/constants/colors';
 import { listSchoolResources, type SchoolResource } from '@/services/api/mediatheque';
 
 export default function SearchScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [documents, setDocuments] = useState<SchoolResource[]>([]);
@@ -55,7 +56,6 @@ export default function SearchScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <ScreenHeader title="Recherche" onBack={() => router.back()} />
 

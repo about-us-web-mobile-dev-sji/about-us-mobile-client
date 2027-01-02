@@ -1,4 +1,63 @@
-export const Colors = {
+import { THEME_COLORS } from '@/services/theme-colors';
+import type { ThemeColors } from '@/services/theme-colors';
+
+type LegacyColorKey =
+  | 'background'
+  | 'textPrimary'
+  | 'textSecondary'
+  | 'primary'
+  | 'dotInactive'
+  | 'border'
+  | 'surface'
+  | 'inputBackground'
+  | 'tint'
+  | 'muted'
+  | 'sourceBorder'
+  | 'pageBackground'
+  | 'highlight'
+  | 'offlineBackground'
+  | 'offlineText'
+  | 'danger';
+
+let currentColors: ThemeColors = THEME_COLORS.light;
+
+export function setLegacyColors(colors: ThemeColors): void {
+  currentColors = colors;
+}
+
+const legacyMap: Record<LegacyColorKey, keyof ThemeColors> = {
+  background: 'background',
+  textPrimary: 'text',
+  textSecondary: 'textMuted',
+  primary: 'primary',
+  dotInactive: 'border',
+  border: 'border',
+  surface: 'surface',
+  inputBackground: 'surface',
+  tint: 'primary',
+  muted: 'textMuted',
+  sourceBorder: 'border',
+  pageBackground: 'background',
+  highlight: 'surface',
+  offlineBackground: 'surface',
+  offlineText: 'danger',
+  danger: 'danger',
+};
+
+export const Colors = new Proxy({} as Record<LegacyColorKey, string>, {
+  get(_target, property: string | symbol) {
+    if (typeof property !== 'string' || !(property in legacyMap)) {
+      return undefined;
+    }
+    return currentColors[legacyMap[property as LegacyColorKey]];
+  },
+});
+
+/*
+ * Kept for compatibility with existing imports. Runtime values are provided by
+ * the proxy above and follow ThemeProvider.
+ */
+export const LEGACY_COLORS = {
   background: '#FFFFFF',
   textPrimary: '#1B2133',
   textSecondary: '#5B6478',

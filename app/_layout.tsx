@@ -1,17 +1,33 @@
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { setBackgroundColorAsync } from 'expo-system-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useEffect } from 'react';
 
-import { Colors } from '@/constants/colors';
+import { LanguageProvider } from '@/services/language';
+import { ThemeProvider, useTheme } from '@/services/theme';
 
-export default function RootLayout() {
+function RootStack() {
+  const { mode, colors } = useTheme();
+
+  useEffect(() => {
+    void setBackgroundColorAsync(colors.background).catch((error: unknown) => {
+      console.error('[ThemeService] Unable to update system UI background.', error);
+    });
+  }, [colors.background]);
+
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
           animation: 'slide_from_right',
           gestureEnabled: true,
-          contentStyle: { backgroundColor: Colors.background },
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          headerTitleStyle: { color: colors.text },
+          contentStyle: { backgroundColor: colors.background },
         }}
       >
         <Stack.Screen name="index" options={{ animation: 'fade', gestureEnabled: false }} />
@@ -20,6 +36,18 @@ export default function RootLayout() {
         <Stack.Screen name="new-chat" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="chat" options={{ animation: 'fade', gestureEnabled: false }} />
       </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider>
+        <LanguageProvider>
+          <RootStack />
+        </LanguageProvider>
+      </ThemeProvider>
     </GestureHandlerRootView>
   );
 }

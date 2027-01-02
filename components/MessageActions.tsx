@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { Alert, Share, StyleSheet, View } from 'react-native';
@@ -25,6 +26,7 @@ export default function MessageActions({
   onRegenerate,
   onOpenSources,
 }: Props) {
+  useThemedStyles(styles);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

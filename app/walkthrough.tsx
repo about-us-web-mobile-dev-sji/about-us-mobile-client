@@ -1,6 +1,6 @@
+import { useThemedStyles } from '@/services/theme';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
 import {
   FlatList,
@@ -48,6 +48,7 @@ const SLIDES: Slide[] = [
 ];
 
 export default function WalkthroughScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const { width } = useWindowDimensions();
   const listRef = useRef<FlatList<Slide>>(null);
@@ -72,7 +73,6 @@ export default function WalkthroughScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <View style={styles.topBar}>
         <Pressable onPress={goToLogin} hitSlop={12} accessibilityRole="button">

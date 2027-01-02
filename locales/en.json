@@ -1,0 +1,102 @@
+{
+  "appearance": {
+    "title": "Appearance",
+    "subtitle": "Choose the app theme and language.",
+    "back": "Back",
+    "theme": {
+      "title": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "selected": "Selected",
+      "currentMode": "Active mode: {{mode}}"
+    },
+    "mode": {
+      "light": "light",
+      "dark": "dark"
+    },
+    "language": {
+      "title": "Language",
+      "fr": "Français",
+      "en": "English"
+    },
+    "accessibility": {
+      "themeOption": "Theme {{label}}",
+      "themeOptionSelected": "Theme {{label}}, selected",
+      "languageOption": "Language {{label}}",
+      "languageOptionSelected": "Language {{label}}, selected"
+    }
+  },
+  "index": {
+    "appearanceLink": "Appearance and language"
+  },
+  "settings": {
+    "title": "Settings",
+    "back": "Back",
+    "account": {
+      "title": "Your account",
+      "googleAccount": "Connected Google Account",
+      "activeSessions": "Active sessions"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "appearance": "Appearance",
+      "language": "Language",
+      "assistantResponses": "Assistant responses",
+      "notifications": "Notifications"
+    },
+    "offline": {
+      "title": "Offline",
+      "downloads": "Downloads and storage",
+      "wifiOnly": "Wi-Fi only"
+    },
+    "privacy": {
+      "title": "Privacy",
+      "keepHistory": "Keep history"
+    },
+    "session": {
+      "title": "Session",
+      "logout": "Log out",
+      "logoutConfirm": "Log out?",
+      "logoutMessage": "You will need to sign in again with your Google account to access your conversations.",
+      "cancel": "Cancel"
+    },
+    "themeValue": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "languageValue": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "answerStyle": {
+      "concise": "Concise",
+      "balanced": "Balanced",
+      "detailed": "Detailed",
+      "title": "Assistant responses"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "message": "Get notified when an answer is ready.",
+      "enable": "Enable",
+      "disable": "Disable",
+      "enabled": "Notifications enabled",
+      "disabled": "Notifications disabled"
+    },
+    "googleAccount": {
+      "title": "Connected Google Account",
+      "student": "Student"
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "count": "{{count}} active session",
+      "count_plural": "{{count}} active sessions",
+      "currentDevice": "This device — connected now"
+    }
+  },
+  "profile": {
+    "student": "Student",
+    "school": "{{school}} · {{role}}"
+  }
+}

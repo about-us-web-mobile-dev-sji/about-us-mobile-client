@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { StyleSheet, Text, View } from 'react-native';
 
 import BottomSheet from '@/components/BottomSheet';
@@ -21,6 +22,7 @@ export default function ReferenceSheet({
   onClose,
   onOpenDocument,
 }: Props) {
+  useThemedStyles(styles);
   return (
     <BottomSheet
       visible={visible}

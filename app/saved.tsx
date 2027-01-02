@@ -1,6 +1,6 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,11 +9,11 @@ import Pressable from '@/components/InteractivePressable';
 import { Colors } from '@/constants/colors';
 
 export default function SavedScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <ScreenHeader title="Réponses enregistrées" onBack={() => router.back()} />
 

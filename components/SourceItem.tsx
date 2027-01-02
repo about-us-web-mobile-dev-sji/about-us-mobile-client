@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -20,6 +21,7 @@ export default function SourceItem({
   referenceNumber,
   onPress,
 }: Props) {
+  useThemedStyles(styles);
   return (
     <View>
       <Pressable

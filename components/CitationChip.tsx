@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { StyleSheet, Text } from 'react-native';
 
 import { Colors } from '@/constants/colors';
@@ -7,7 +8,10 @@ type Props = {
   onPress?: () => void;
 };
 
-export default function CitationChip({ label, onPress }: Props) {
+export default function CitationChip({
+  label, onPress 
+}: Props) {
+  useThemedStyles(styles);
   return (
     <Text
       onPress={onPress}
