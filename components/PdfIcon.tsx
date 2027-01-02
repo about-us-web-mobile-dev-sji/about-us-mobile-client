@@ -1,10 +1,14 @@
+import { useThemedStyles } from '@/services/theme';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Colors } from '@/constants/colors';
 
 type Props = { width?: number };
 
-export default function PdfIcon({ width = 32 }: Props) {
+export default function PdfIcon({
+  width = 32 
+}: Props) {
+  useThemedStyles(styles);
   const height = width * 1.25;
 
   return (

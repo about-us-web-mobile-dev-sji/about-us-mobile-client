@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -24,6 +25,7 @@ export default function ChatInput({
   attachmentName,
   onRemoveAttachment,
 }: Props) {
+  useThemedStyles(styles);
   const [text, setText] = useState('');
   const canSend = text.trim().length > 0 && !isGenerating;
 

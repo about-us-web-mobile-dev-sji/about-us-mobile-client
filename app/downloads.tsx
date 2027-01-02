@@ -1,6 +1,6 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,6 +19,7 @@ const INITIAL_DOWNLOADS = [
 const USED_RATIO = 0.34;
 
 export default function DownloadsScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const [downloads, setDownloads] = useState(INITIAL_DOWNLOADS);
   const [lastSync, setLastSync] = useState('aujourd’hui, 9:32');
@@ -42,7 +43,6 @@ export default function DownloadsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <ScreenHeader title="Téléchargements hors ligne" onBack={() => router.back()} />
 

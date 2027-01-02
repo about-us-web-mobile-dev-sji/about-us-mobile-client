@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -14,18 +15,27 @@ type Props = {
 };
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
+type DrawerRoute =
+  | '/search'
+  | '/saved'
+  | '/documents'
+  | '/offline-chat'
+  | '/settings';
 
-export default function DrawerMenu({ visible, onClose }: Props) {
+export default function DrawerMenu({
+  visible, onClose 
+}: Props) {
+  useThemedStyles(styles);
   const router = useRouter();
   const { width } = useWindowDimensions();
   const drawerWidth = Math.min(width * 0.84, 340);
 
-  const go = (target: string) => {
+  const go = (target: DrawerRoute) => {
     onClose();
     router.push(target);
   };
 
-  const navItems: { icon: IconName; label: string; route: string }[] = [
+  const navItems: { icon: IconName; label: string; route: DrawerRoute }[] = [
     { icon: 'search-outline', label: 'Recherche', route: '/search' },
     { icon: 'bookmark-outline', label: 'Réponses enregistrées', route: '/saved' },
     { icon: 'document-text-outline', label: 'Documents', route: '/documents' },

@@ -1,5 +1,5 @@
+import { useThemedStyles } from '@/services/theme';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { Colors } from '@/constants/colors';
 const DOC_TITLE = 'Règlement intérieur 2026';
 
 export default function DocumentScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const [actionsVisible, setActionsVisible] = useState(false);
 
@@ -35,7 +36,6 @@ export default function DocumentScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
 
       <SafeAreaView edges={['top']} style={styles.top}>
         <DocumentHeader

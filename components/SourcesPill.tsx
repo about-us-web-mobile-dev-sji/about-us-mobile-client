@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -10,7 +11,10 @@ type Props = {
 
 const ICON_COLORS = ['#E5232D', '#E5232D', '#2F6FE0'];
 
-export default function SourcesPill({ count, onPress }: Props) {
+export default function SourcesPill({
+  count, onPress 
+}: Props) {
+  useThemedStyles(styles);
   return (
     <Pressable
       onPress={onPress}

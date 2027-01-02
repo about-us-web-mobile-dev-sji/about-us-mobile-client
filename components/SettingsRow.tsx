@@ -1,7 +1,6 @@
+import { useTheme } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-
-import { Colors } from '@/constants/colors';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -22,6 +21,7 @@ export default function SettingsRow({
   switchValue,
   onSwitchChange,
 }: Props) {
+  const { colors } = useTheme();
   const hasSwitch = switchValue !== undefined;
 
   return (
@@ -29,22 +29,25 @@ export default function SettingsRow({
       onPress={onPress}
       disabled={hasSwitch}
       accessibilityRole={hasSwitch ? undefined : 'button'}
-      style={({ pressed }) => [styles.row, pressed && !hasSwitch && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        pressed && !hasSwitch && { backgroundColor: colors.surface },
+      ]}
     >
-      <Ionicons name={icon} size={22} color={Colors.textPrimary} />
-      <Text style={styles.label}>{label}</Text>
+      <Ionicons name={icon} size={22} color={colors.text} />
+      <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
 
       {hasSwitch ? (
         <Switch
           value={switchValue}
           onValueChange={onSwitchChange}
-          trackColor={{ false: Colors.dotInactive, true: Colors.primary }}
+          trackColor={{ false: colors.border, true: colors.primary }}
           thumbColor="#FFFFFF"
         />
       ) : (
         <View style={styles.right}>
-          {value ? <Text style={styles.value}>{value}</Text> : null}
-          <Ionicons name="chevron-forward" size={20} color={Colors.textPrimary} />
+          {value ? <Text style={[styles.value, { color: colors.textMuted }]}>{value}</Text> : null}
+          <Ionicons name="chevron-forward" size={20} color={colors.text} />
         </View>
       )}
     </Pressable>
@@ -58,13 +61,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
   },
-  pressed: { backgroundColor: Colors.surface },
   label: {
     flex: 1,
     marginLeft: 14,
     fontSize: 16,
-    color: Colors.textPrimary,
   },
   right: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  value: { fontSize: 14, color: Colors.textSecondary },
+  value: { fontSize: 14 },
 });

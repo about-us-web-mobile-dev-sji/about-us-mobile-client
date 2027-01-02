@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -10,7 +11,10 @@ type Props = {
   attachmentName?: string;
 };
 
-export default function UserMessage({ text, pendingLabel, attachmentName }: Props) {
+export default function UserMessage({
+  text, pendingLabel, attachmentName 
+}: Props) {
+  useThemedStyles(styles);
   return (
     <View style={styles.row}>
       {attachmentName ? (

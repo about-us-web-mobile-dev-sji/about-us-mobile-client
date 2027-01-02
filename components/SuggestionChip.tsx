@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { Colors } from '@/constants/colors';
@@ -7,7 +8,10 @@ type Props = {
   onPress: () => void;
 };
 
-export default function SuggestionChip({ label, onPress }: Props) {
+export default function SuggestionChip({
+  label, onPress 
+}: Props) {
+  useThemedStyles(styles);
   return (
     <Pressable
       onPress={onPress}

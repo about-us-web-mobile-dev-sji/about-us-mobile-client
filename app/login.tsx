@@ -1,5 +1,5 @@
+import { useThemedStyles } from '@/services/theme';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,6 +8,7 @@ import GoogleButton from '@/components/GoogleButton';
 import { Colors } from '@/constants/colors';
 
 export default function LoginScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const { height } = useWindowDimensions();
 
@@ -18,7 +19,6 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <View style={[styles.header, { marginTop: height * 0.17 }]}>
         <AppLogo width={48} />

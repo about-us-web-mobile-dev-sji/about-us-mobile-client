@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import PdfIcon from '@/components/PdfIcon';
@@ -10,7 +11,10 @@ type Props = {
   onPress?: () => void;
 };
 
-export default function SourceItem({ name, meta, excerpt, onPress }: Props) {
+export default function SourceItem({
+  name, meta, excerpt, onPress 
+}: Props) {
+  useThemedStyles(styles);
   return (
     <View>
       <Pressable

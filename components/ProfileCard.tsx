@@ -1,7 +1,6 @@
+import { useTheme } from '@/services/theme';
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
-
-import { Colors } from '@/constants/colors';
 
 type Props = {
   name: string;
@@ -9,7 +8,11 @@ type Props = {
   school: string;
 };
 
-export default function ProfileCard({ name, email, school }: Props) {
+export default function ProfileCard({
+  name, email, school 
+}: Props) {
+  const { colors } = useTheme();
+  
   return (
     <View style={styles.container}>
       <Image
@@ -18,9 +21,9 @@ export default function ProfileCard({ name, email, school }: Props) {
         contentFit="cover"
       />
       <View style={styles.info}>
-        <Text style={styles.name}>{name}</Text>
-        <Text style={styles.email}>{email}</Text>
-        <Text style={styles.school}>{school}</Text>
+        <Text style={[styles.name, { color: colors.text }]}>{name}</Text>
+        <Text style={[styles.email, { color: colors.textMuted }]}>{email}</Text>
+        <Text style={[styles.school, { color: colors.textMuted }]}>{school}</Text>
       </View>
     </View>
   );
@@ -35,7 +38,7 @@ const styles = StyleSheet.create({
   },
   avatar: { width: 44, height: 44, borderRadius: 22 },
   info: { marginLeft: 14, flex: 1 },
-  name: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
-  email: { marginTop: 4, fontSize: 13, color: Colors.textSecondary },
-  school: { marginTop: 2, fontSize: 12, color: Colors.textSecondary },
+  name: { fontSize: 16, fontWeight: '700' },
+  email: { marginTop: 4, fontSize: 13 },
+  school: { marginTop: 2, fontSize: 12 },
 });

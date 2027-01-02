@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -8,6 +9,7 @@ const MIN_SCALE = 1;
 const MAX_SCALE = 3;
 
 export default function DocumentPage() {
+  useThemedStyles(styles);
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
 

@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
@@ -23,6 +24,7 @@ export default function DocumentActionsSheet({
   onAskAbout,
   onDelete,
 }: Props) {
+  useThemedStyles(styles);
   const actions: { icon: IconName; label: string; onPress: () => void; danger?: boolean }[] = [
     { icon: 'download-outline', label: 'Télécharger hors ligne', onPress: onDownload },
     { icon: 'share-outline', label: 'Partager le document', onPress: onShare },

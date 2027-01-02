@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import BottomSheet from '@/components/BottomSheet';
@@ -18,6 +19,7 @@ export default function ReferenceSheet({
   onClose,
   onOpenDocument,
 }: Props) {
+  useThemedStyles(styles);
   const cleanLabel = citeLabel.replace(/\s*\+\d+$/, '');
   const doc =
     SCHOOL_DOCUMENTS.find((d) => d.name.toLowerCase().includes(cleanLabel.toLowerCase())) ??

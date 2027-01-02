@@ -1,6 +1,6 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { Colors } from '@/constants/colors';
 import { HISTORY_ITEMS, SCHOOL_DOCUMENTS } from '@/constants/mockData';
 
 export default function SearchScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const [query, setQuery] = useState('');
 
@@ -27,7 +28,6 @@ export default function SearchScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <ScreenHeader title="Recherche" onBack={() => router.back()} />
 

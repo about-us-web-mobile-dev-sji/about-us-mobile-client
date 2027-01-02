@@ -1,5 +1,5 @@
+import { useThemedStyles } from '@/services/theme';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import {
     KeyboardAvoidingView,
@@ -25,6 +25,7 @@ const PENDING_LABEL = 'Sera envoyée au retour du réseau';
 const INITIAL_MESSAGES = ['Et pour les étudiants boursiers ?'];
 
 export default function OfflineChatScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const [messages, setMessages] = useState<string[]>(INITIAL_MESSAGES);
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -33,7 +34,6 @@ export default function OfflineChatScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <ChatHeader
         title="Tarifs de la cantine"

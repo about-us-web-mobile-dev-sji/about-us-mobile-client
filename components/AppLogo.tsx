@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Image } from 'expo-image';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -8,7 +9,10 @@ type Props = {
 
 const RATIO = 330 / 212; // largeur / hauteur du logo
 
-export default function AppLogo({ width = 64, style }: Props) {
+export default function AppLogo({
+  width = 64, style 
+}: Props) {
+  useThemedStyles(styles);
   return (
     <View style={[{ width, height: width / RATIO }, style]}>
       <Image

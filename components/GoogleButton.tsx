@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
@@ -8,7 +9,10 @@ type Props = {
   onPress: () => void;
 };
 
-export default function GoogleButton({ label, onPress }: Props) {
+export default function GoogleButton({
+  label, onPress 
+}: Props) {
+  useThemedStyles(styles);
   return (
     <Pressable
       onPress={onPress}

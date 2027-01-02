@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import BottomSheet from '@/components/BottomSheet';
@@ -11,7 +12,10 @@ type Props = {
   onSelect: (doc: SchoolDocument) => void;
 };
 
-export default function AttachDocumentSheet({ visible, onClose, onSelect }: Props) {
+export default function AttachDocumentSheet({
+  visible, onClose, onSelect 
+}: Props) {
+  useThemedStyles(styles);
   return (
     <BottomSheet visible={visible} title="Joindre un document" onClose={onClose}>
       <ScrollView style={styles.list} contentContainerStyle={styles.content}>

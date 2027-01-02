@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -19,6 +20,7 @@ export default function DownloadItem({
   onPress,
   onMorePress,
 }: Props) {
+  useThemedStyles(styles);
   return (
     <View>
       <Pressable

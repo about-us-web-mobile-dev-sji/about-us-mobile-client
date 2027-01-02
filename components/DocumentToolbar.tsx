@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -16,6 +17,7 @@ export default function DocumentToolbar({
   onDownloadPress,
   onMorePress,
 }: Props) {
+  useThemedStyles(styles);
   return (
     <View style={styles.container}>
       <Ionicons name="document-text-outline" size={22} color={Colors.textPrimary} />

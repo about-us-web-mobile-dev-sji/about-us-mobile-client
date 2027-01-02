@@ -1,10 +1,48 @@
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { setBackgroundColorAsync } from 'expo-system-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useEffect } from 'react';
+
+import { LanguageProvider } from '@/services/language';
+import { ThemeProvider, useTheme } from '@/services/theme';
+
+function RootStack() {
+  const { mode, colors } = useTheme();
+
+  useEffect(() => {
+    void setBackgroundColorAsync(colors.background).catch((error: unknown) => {
+      console.error('[ThemeService] Unable to update system UI background.', error);
+    });
+  }, [colors.background]);
+
+  return (
+    <>
+      <StatusBar
+        style={mode === 'dark' ? 'light' : 'dark'}
+      />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: 'fade',
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          headerTitleStyle: { color: colors.text },
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      />
+    </>
+  );
+}
 
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Stack screenOptions={{ headerShown: false, animation: 'fade' }} />
+      <ThemeProvider>
+        <LanguageProvider>
+          <RootStack />
+        </LanguageProvider>
+      </ThemeProvider>
     </GestureHandlerRootView>
   );
 }

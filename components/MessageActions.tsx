@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
@@ -28,6 +29,7 @@ export default function MessageActions({
   onOpenSources,
   onSave,
 }: Props) {
+  useThemedStyles(styles);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
 
   const handlePress = (label: string) => {

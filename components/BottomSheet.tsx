@@ -1,3 +1,4 @@
+import { useThemedStyles } from '@/services/theme';
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -13,7 +14,10 @@ type Props = {
   children: ReactNode;
 };
 
-export default function BottomSheet({ visible, title, onClose, children }: Props) {
+export default function BottomSheet({
+  visible, title, onClose, children 
+}: Props) {
+  useThemedStyles(styles);
   const insets = useSafeAreaInsets();
 
   return (

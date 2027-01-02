@@ -1,5 +1,5 @@
+import { useThemedStyles } from '@/services/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -88,6 +88,7 @@ const ANSWER_TEXT = ANSWER.map((block) =>
 type Phase = 'searching' | 'streaming' | 'done' | 'stopped';
 
 export default function ChatScreen() {
+  useThemedStyles(styles);
   const router = useRouter();
   const { question, document: documentParam } = useLocalSearchParams<{
     question?: string;
@@ -143,7 +144,6 @@ export default function ChatScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="dark" />
 
       <ChatHeader
         title="Passage en ING5"
