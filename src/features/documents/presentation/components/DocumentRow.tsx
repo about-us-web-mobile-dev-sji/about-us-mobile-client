@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors } from '@/src/core/theme/colors';
+import { useTheme } from '@/src/core/theme/theme';
 import type { Document } from '@/src/features/documents/domain/models/document';
 import { formatDocumentMeta } from '@/src/features/documents/presentation/formatters/document-meta.formatter';
-import Pressable from '@/src/shared/ui/InteractivePressable';
 import PdfIcon from '@/src/shared/ui/PdfIcon';
+import { Pressable } from '@/src/shared/ui/gluestack/pressable';
+import { Text } from '@/src/shared/ui/gluestack/text';
+import { VStack } from '@/src/shared/ui/gluestack/vstack';
 
 type Props = {
   document: Document;
@@ -16,28 +17,21 @@ type Props = {
 
 /** Ligne d'un document : icône, nom, type et taille. */
 export default function DocumentRow({ document, onPress, iconWidth, showChevron = true }: Props) {
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={() => onPress(document)}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      className="min-h-[68px] flex-row items-center gap-3 px-4 py-2.5 data-[active=true]:bg-card"
     >
       <PdfIcon width={iconWidth} />
-      <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>
+      <VStack className="min-w-0 flex-1">
+        <Text className="text-base font-medium text-foreground" numberOfLines={1}>
           {document.name}
         </Text>
-        <Text style={styles.meta}>{formatDocumentMeta(document)}</Text>
-      </View>
-      {showChevron && <Ionicons name="chevron-forward" size={20} color={Colors.muted} />}
+        <Text className="mt-[3px] text-[13px] text-muted-foreground">{formatDocumentMeta(document)}</Text>
+      </VStack>
+      {showChevron && <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />}
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
-  pressed: { backgroundColor: Colors.surface },
-  info: { flex: 1, minWidth: 0 },
-  name: { fontSize: 16, fontWeight: '500', color: Colors.textPrimary },
-  meta: { marginTop: 3, fontSize: 13, color: Colors.textSecondary },
-});

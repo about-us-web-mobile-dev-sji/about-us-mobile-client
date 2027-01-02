@@ -1,22 +1,21 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import DocumentActionsSheet from '@/src/features/documents/presentation/components/DocumentActionsSheet';
 import DocumentHeader from '@/src/features/documents/presentation/components/DocumentHeader';
 import DocumentToolbar from '@/src/features/documents/presentation/components/DocumentToolbar';
-import Pressable from '@/src/shared/ui/InteractivePressable';
-import { Colors } from '@/src/core/theme/colors';
 import { useDocumentViewerViewModel } from '@/src/features/documents/presentation/view-models/use-document-viewer.view-model';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { Button, ButtonText } from '@/src/shared/ui/gluestack/button';
+import { Spinner } from '@/src/shared/ui/gluestack/spinner';
+import { Text } from '@/src/shared/ui/gluestack/text';
+import { VStack } from '@/src/shared/ui/gluestack/vstack';
 
 export default function DocumentScreen() {
-  useThemedStyles(styles);
   const viewer = useDocumentViewerViewModel();
 
   return (
-    <View style={styles.container}>
-
-      <SafeAreaView edges={['top']} style={styles.top}>
+    <Box className="flex-1 bg-background">
+      <SafeAreaView edges={['top']}>
         <DocumentHeader
           title={viewer.title}
           subtitle={viewer.fromLibrary ? 'Médiathèque' : '14 / 32'}
@@ -31,43 +30,33 @@ export default function DocumentScreen() {
         />
       </SafeAreaView>
 
-      <View style={styles.pageArea}>
+      <VStack className="mx-3 mt-4 flex-1 items-center justify-center gap-5 px-6">
         {viewer.fromLibrary ? (
-          <View style={styles.remoteDocument}>
-            {viewer.documentUrl ? (
-              <>
-                <Text style={styles.remoteText}>
-                  Le document est stocké dans la médiathèque de votre école.
-                </Text>
-                <Pressable
-                  onPress={viewer.open}
-                  accessibilityRole="button"
-                  style={styles.openButton}
-                >
-                  <Text style={styles.openButtonText}>Ouvrir le document</Text>
-                </Pressable>
-              </>
-            ) : viewer.error ? (
-              <Text style={styles.remoteError}>{viewer.error}</Text>
-            ) : (
-              <ActivityIndicator color={Colors.primary} />
-            )}
-          </View>
+          viewer.documentUrl ? (
+            <>
+              <Text className="text-center text-[15px] leading-[22px] text-muted-foreground">
+                Le document est stocké dans la médiathèque de votre école.
+              </Text>
+              <Button className="h-auto rounded-xl px-[22px] py-[13px]" onPress={viewer.open}>
+                <ButtonText className="text-[15px] font-semibold text-primary-foreground">Ouvrir le document</ButtonText>
+              </Button>
+            </>
+          ) : viewer.error ? (
+            <Text className="text-center text-destructive">{viewer.error}</Text>
+          ) : (
+            <Spinner className="text-primary" />
+          )
         ) : (
-          <View style={styles.remoteDocument}>
-            <Text style={styles.remoteError}>
+          <>
+            <Text className="text-center text-destructive">
               Aucun document sélectionné. Choisissez un document dans la médiathèque.
             </Text>
-            <Pressable
-              onPress={viewer.browse}
-              accessibilityRole="button"
-              style={styles.openButton}
-            >
-              <Text style={styles.openButtonText}>Parcourir les documents</Text>
-            </Pressable>
-          </View>
+            <Button className="h-auto rounded-xl px-[22px] py-[13px]" onPress={viewer.browse}>
+              <ButtonText className="text-[15px] font-semibold text-primary-foreground">Parcourir les documents</ButtonText>
+            </Button>
+          </>
         )}
-      </View>
+      </VStack>
 
       <DocumentActionsSheet
         visible={viewer.actionsVisible}
@@ -75,33 +64,6 @@ export default function DocumentScreen() {
         onShare={viewer.share}
         onAskAbout={viewer.askAbout}
       />
-    </View>
+    </Box>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.pageBackground },
-  top: { backgroundColor: Colors.background },
-  pageArea: { flex: 1, marginTop: 16, marginHorizontal: 12 },
-  remoteDocument: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    gap: 20,
-  },
-  remoteText: {
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: 'center',
-    color: Colors.textSecondary,
-  },
-  remoteError: { textAlign: 'center', color: Colors.danger },
-  openButton: {
-    paddingHorizontal: 22,
-    paddingVertical: 13,
-    borderRadius: 12,
-    backgroundColor: Colors.primary,
-  },
-  openButtonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
-});

@@ -1,142 +1,77 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import Pressable from '@/src/shared/ui/InteractivePressable';
-import IconButton from '@/src/shared/ui/IconButton';
-import ScreenHeader from '@/src/shared/ui/ScreenHeader';
-import { Colors } from '@/src/core/theme/colors';
+import { useTheme } from '@/src/core/theme/theme';
 import DocumentRow from '@/src/features/documents/presentation/components/DocumentRow';
 import { useDocumentSearchViewModel } from '@/src/features/documents/presentation/view-models/use-document-search.view-model';
+import IconButton from '@/src/shared/ui/IconButton';
+import ScreenHeader from '@/src/shared/ui/ScreenHeader';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { Input, InputField, InputSlot } from '@/src/shared/ui/gluestack/input';
+import { Pressable } from '@/src/shared/ui/gluestack/pressable';
+import { Spinner } from '@/src/shared/ui/gluestack/spinner';
+import { Text } from '@/src/shared/ui/gluestack/text';
 
 export default function SearchScreen() {
-  useThemedStyles(styles);
   const router = useRouter();
-  const { query, setQuery, clear, documents, loading, error, retry, openDocument, title, emptyMessage } =
-    useDocumentSearchViewModel();
+  const { colors } = useTheme();
+  const search = useDocumentSearchViewModel();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <Box className="flex-1 bg-background">
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScreenHeader title="Recherche" onBack={() => router.back()} />
 
-      <ScreenHeader title="Recherche" onBack={() => router.back()} />
+        <Box className="px-4 pb-2 pt-1">
+          <Input className="h-12 gap-2 rounded-3xl border-0 bg-card px-4">
+            <InputSlot>
+              <Ionicons name="search-outline" size={20} color={colors.textMuted} />
+            </InputSlot>
+            <InputField
+              value={search.query}
+              onChangeText={search.setQuery}
+              placeholder="Rechercher dans les documents"
+              placeholderTextColor={colors.textMuted}
+              className="py-0 text-[15px] text-foreground"
+              autoFocus
+              returnKeyType="search"
+            />
+            {search.query.length > 0 && (
+              <InputSlot>
+                <IconButton onPress={search.clear} className="-mx-[13px]" accessibilityRole="button" accessibilityLabel="Effacer la recherche">
+                  <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+                </IconButton>
+              </InputSlot>
+            )}
+          </Input>
+        </Box>
 
-      <View style={styles.searchWrap}>
-        <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={20} color={Colors.textSecondary} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Rechercher dans les documents"
-            placeholderTextColor={Colors.textSecondary}
-            style={styles.input}
-            autoFocus
-            returnKeyType="search"
-          />
-          {query.length > 0 && (
-            <IconButton
-              onPress={clear}
-              size={44}
-              style={styles.clearButton}
-              accessibilityRole="button"
-              accessibilityLabel="Effacer la recherche"
-            >
-              <Ionicons name="close-circle" size={18} color={Colors.textSecondary} />
-            </IconButton>
+        <ScrollView contentContainerClassName="pb-8" keyboardShouldPersistTaps="handled">
+          <Text className="px-4 pb-2 pt-5 text-[13px] text-muted-foreground">{search.title}</Text>
+
+          {search.loading && <Spinner className="mx-4 mt-6 text-primary" />}
+          {!search.loading && search.error && (
+            <Pressable onPress={search.retry} className="mx-4 mt-6">
+              <Text className="text-center text-destructive">{search.error}</Text>
+              <Text className="mt-2 text-center text-primary">Réessayer</Text>
+            </Pressable>
           )}
-        </View>
-      </View>
+          {!search.loading && !search.error && search.documents.length === 0 && (
+            <Text className="mx-6 mt-7 text-center text-sm leading-[21px] text-muted-foreground">{search.emptyMessage}</Text>
+          )}
+          {!search.loading &&
+            !search.error &&
+            search.documents.map((document) => (
+              <DocumentRow key={document.id} document={document} onPress={search.openDocument} iconWidth={28} />
+            ))}
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.sectionTitle}>
-          {title}
-        </Text>
-
-        {loading && <ActivityIndicator style={styles.status} color={Colors.primary} />}
-
-        {!loading && error && (
-          <Pressable
-            onPress={retry}
-            style={styles.status}
-          >
-            <Text style={styles.error}>{error}</Text>
-            <Text style={styles.retry}>Réessayer</Text>
-          </Pressable>
-        )}
-
-        {!loading && !error && documents.length === 0 && (
-          <Text style={styles.empty}>{emptyMessage}</Text>
-        )}
-
-        {!loading &&
-          !error &&
-          documents.map((document) => (
-            <DocumentRow key={document.id} document={document} onPress={openDocument} iconWidth={28} />
-          ))}
-
-        <Text style={styles.historyNote}>
-          La recherche dans l’historique des conversations n’est pas encore disponible.
-        </Text>
-      </ScrollView>
-    </SafeAreaView>
+          <Text className="mx-4 mt-8 border-t border-border pt-4 text-xs leading-[18px] text-muted-foreground">
+            La recherche dans l’historique des conversations n’est pas encore disponible.
+          </Text>
+        </ScrollView>
+      </SafeAreaView>
+    </Box>
   );
 }
-
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  searchWrap: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 },
-  searchBar: {
-    height: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    gap: 8,
-    borderRadius: 24,
-    backgroundColor: Colors.inputBackground,
-  },
-  input: {
-    flex: 1,
-    fontSize: 15,
-    color: Colors.textPrimary,
-    paddingVertical: 0,
-  },
-  clearButton: { marginHorizontal: -13 },
-  content: { paddingBottom: 32 },
-  sectionTitle: {
-    paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 8,
-    fontSize: 13,
-    color: Colors.textSecondary,
-  },
-  status: { marginHorizontal: 16, marginTop: 24, textAlign: 'center' },
-  error: { color: Colors.danger, textAlign: 'center' },
-  retry: { marginTop: 8, color: Colors.primary, textAlign: 'center' },
-  empty: {
-    marginHorizontal: 24,
-    marginTop: 28,
-    textAlign: 'center',
-    fontSize: 14,
-    lineHeight: 21,
-    color: Colors.textSecondary,
-  },
-  historyNote: {
-    marginHorizontal: 16,
-    marginTop: 32,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    fontSize: 12,
-    lineHeight: 18,
-    color: Colors.textSecondary,
-  },
-});

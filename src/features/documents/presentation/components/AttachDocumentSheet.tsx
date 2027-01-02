@@ -1,19 +1,12 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
-
-import BottomSheet from '@/src/shared/ui/BottomSheet';
-import Pressable from '@/src/shared/ui/InteractivePressable';
-import PdfIcon from '@/src/shared/ui/PdfIcon';
-import { Colors } from '@/src/core/theme/colors';
 import type { Document } from '@/src/features/documents/domain/models/document';
-import { formatDocumentMeta } from '@/src/features/documents/presentation/formatters/document-meta.formatter';
+import DocumentRow from '@/src/features/documents/presentation/components/DocumentRow';
+import BottomSheet from '@/src/shared/ui/BottomSheet';
+import { ActionsheetScrollView } from '@/src/shared/ui/gluestack/actionsheet';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { Divider } from '@/src/shared/ui/gluestack/divider';
+import { HStack } from '@/src/shared/ui/gluestack/hstack';
+import { Spinner } from '@/src/shared/ui/gluestack/spinner';
+import { Text } from '@/src/shared/ui/gluestack/text';
 
 type Props = {
   visible: boolean;
@@ -21,98 +14,33 @@ type Props = {
   documents: Document[];
   loading: boolean;
   error: string | null;
-  onSelect: (doc: Document) => void;
+  onSelect: (document: Document) => void;
 };
 
-export default function AttachDocumentSheet({
-  visible,
-  onClose,
-  documents,
-  loading,
-  error,
-  onSelect,
-}: Props) {
-  useThemedStyles(styles);
-  const { height } = useWindowDimensions();
-
+/** Choix d'un document de la médiathèque à joindre à une question. */
+export default function AttachDocumentSheet({ visible, onClose, documents, loading, error, onSelect }: Props) {
   return (
     <BottomSheet visible={visible} title="Joindre un document" onClose={onClose}>
-      <ScrollView
-        style={{ maxHeight: Math.min(360, height * 0.62) }}
-        contentContainerStyle={styles.content}
-      >
+      <ActionsheetScrollView className="max-h-[360px]" contentContainerClassName="pb-2">
         {loading && (
-          <View style={styles.status}>
-            <ActivityIndicator color={Colors.primary} />
-            <Text style={styles.statusText}>Chargement des documents…</Text>
-          </View>
+          <HStack className="items-center justify-center gap-3 py-[18px]">
+            <Spinner className="text-primary" />
+            <Text className="text-sm text-muted-foreground">Chargement des documents…</Text>
+          </HStack>
         )}
-        {error && <Text style={styles.message}>{error}</Text>}
+        {error && <Text className="px-4 py-[18px] text-sm text-muted-foreground">{error}</Text>}
         {!loading && !error && documents.length === 0 && (
-          <Text style={styles.message}>Aucun document disponible.</Text>
+          <Text className="px-4 py-[18px] text-sm text-muted-foreground">Aucun document disponible.</Text>
         )}
-        {!loading && !error && documents.map((doc) => (
-          <View key={doc.id}>
-            <Pressable
-              onPress={() => onSelect(doc)}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-            >
-              <PdfIcon width={28} />
-              <View style={styles.info}>
-                <Text style={styles.name} numberOfLines={1}>
-                  {doc.name}
-                </Text>
-                <Text style={styles.meta}>
-                  {formatDocumentMeta(doc)}
-                </Text>
-              </View>
-            </Pressable>
-            <View style={styles.divider} />
-          </View>
-        ))}
-      </ScrollView>
+        {!loading &&
+          !error &&
+          documents.map((document) => (
+            <Box key={document.id}>
+              <DocumentRow document={document} onPress={onSelect} iconWidth={28} showChevron={false} />
+              <Divider className="bg-border" />
+            </Box>
+          ))}
+      </ActionsheetScrollView>
     </BottomSheet>
   );
 }
-
-
-const styles = StyleSheet.create({
-  content: { paddingBottom: 8 },
-  row: {
-    height: 68,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-  },
-  pressed: { backgroundColor: Colors.surface },
-  info: { flex: 1, minWidth: 0, marginLeft: 12 },
-  name: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: Colors.textPrimary,
-  },
-  meta: {
-    marginTop: 3,
-    fontSize: 13,
-    color: Colors.textSecondary,
-  },
-  message: {
-    paddingHorizontal: 16,
-    paddingVertical: 18,
-    fontSize: 14,
-    color: Colors.textSecondary,
-  },
-  status: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    paddingVertical: 18,
-  },
-  statusText: { fontSize: 14, color: Colors.textSecondary },
-  divider: {
-    height: 1,
-    backgroundColor: Colors.border,
-  },
-});

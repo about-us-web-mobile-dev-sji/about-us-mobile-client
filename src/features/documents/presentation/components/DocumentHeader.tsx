@@ -1,9 +1,11 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
 
+import { useTheme } from '@/src/core/theme/theme';
 import IconButton from '@/src/shared/ui/IconButton';
-import { Colors } from '@/src/core/theme/colors';
+import { Heading } from '@/src/shared/ui/gluestack/heading';
+import { HStack } from '@/src/shared/ui/gluestack/hstack';
+import { Text } from '@/src/shared/ui/gluestack/text';
+import { VStack } from '@/src/shared/ui/gluestack/vstack';
 
 type Props = {
   title: string;
@@ -12,67 +14,31 @@ type Props = {
   onSearch?: () => void;
 };
 
-export default function DocumentHeader({
-  title, subtitle, onBack, onSearch 
-}: Props) {
-  useThemedStyles(styles);
+/** En-tête de la fiche document : retour, titre et sous-titre, recherche. */
+export default function DocumentHeader({ title, subtitle, onBack, onSearch }: Props) {
+  const { colors } = useTheme();
   return (
-    <View style={styles.container}>
-      <IconButton
-        onPress={onBack}
-        size={44}
-        style={styles.backButton}
-        accessibilityRole="button"
-        accessibilityLabel="Retour"
-      >
-        <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
+    <HStack className="h-14 items-center bg-background px-4">
+      <IconButton onPress={onBack} className="-mx-2.5" accessibilityRole="button" accessibilityLabel="Retour">
+        <Ionicons name="chevron-back" size={24} color={colors.text} />
       </IconButton>
-
-      <View style={styles.titles}>
-        <Text style={styles.title} numberOfLines={1}>
+      <VStack className="ml-4 min-w-0 flex-1">
+        <Heading className="text-[17px] font-bold text-foreground" numberOfLines={1}>
           {title}
+        </Heading>
+        <Text className="mt-px text-xs text-muted-foreground" numberOfLines={1}>
+          {subtitle}
         </Text>
-        <Text style={styles.subtitle} numberOfLines={1}>{subtitle}</Text>
-      </View>
-
+      </VStack>
       <IconButton
         onPress={onSearch}
-        size={44}
-        style={[
-          styles.searchButton,
-          !onSearch && styles.disabledButton,
-        ]}
         disabled={!onSearch}
-        accessibilityState={{ disabled: !onSearch }}
+        className="-mx-2.5"
         accessibilityRole="button"
         accessibilityLabel="Rechercher dans le document"
       >
-        <Ionicons name="search-outline" size={24} color={Colors.textPrimary} />
+        <Ionicons name="search-outline" size={24} color={colors.text} />
       </IconButton>
-    </View>
+    </HStack>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    height: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    backgroundColor: Colors.background,
-  },
-  titles: { flex: 1, minWidth: 0, marginLeft: 16 },
-  backButton: { marginHorizontal: -10 },
-  searchButton: { marginHorizontal: -10 },
-  disabledButton: { opacity: 0.45 },
-  title: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-  },
-  subtitle: {
-    marginTop: 1,
-    fontSize: 12,
-    color: Colors.textSecondary,
-  },
-});
