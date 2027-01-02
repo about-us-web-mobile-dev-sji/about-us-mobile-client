@@ -1,10 +1,12 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
 
+import { useTheme } from '@/src/core/theme/theme';
 import PdfIcon from '@/src/shared/ui/PdfIcon';
-import Pressable from '@/src/shared/ui/InteractivePressable';
-import { Colors } from '@/src/core/theme/colors';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { Divider } from '@/src/shared/ui/gluestack/divider';
+import { Pressable } from '@/src/shared/ui/gluestack/pressable';
+import { Text } from '@/src/shared/ui/gluestack/text';
+import { VStack } from '@/src/shared/ui/gluestack/vstack';
 
 type Props = {
   name: string;
@@ -14,72 +16,36 @@ type Props = {
   onPress?: () => void;
 };
 
-export default function SourceItem({
-  name,
-  meta,
-  excerpt,
-  referenceNumber,
-  onPress,
-}: Props) {
-  useThemedStyles(styles);
+/** Une source citée : document, emplacement, extrait. */
+export default function SourceItem({ name, meta, excerpt, referenceNumber, onPress }: Props) {
+  const { colors } = useTheme();
   return (
-    <View>
+    <Box>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+        className="flex-row items-start px-4 py-4 data-[active=true]:bg-card"
       >
-        <View style={styles.leading}>
+        <Box className="w-8 items-center">
           <PdfIcon width={28} />
-          <View style={styles.numberBadge}>
-            <Text style={styles.numberText}>{referenceNumber}</Text>
-          </View>
-        </View>
-        <View style={styles.info}>
-          <Text style={styles.name} numberOfLines={2}>{name}</Text>
-          <Text style={styles.meta}>{meta}</Text>
+          <Box className="absolute -bottom-[5px] -right-0.5 h-[17px] min-w-[17px] items-center justify-center rounded-full bg-primary">
+            <Text className="text-[10px] font-bold text-primary-foreground">{referenceNumber}</Text>
+          </Box>
+        </Box>
+        <VStack className="ml-3 min-w-0 flex-1">
+          <Text className="text-base font-medium text-foreground" numberOfLines={2}>
+            {name}
+          </Text>
+          <Text className="mt-1 text-[13px] text-muted-foreground">{meta}</Text>
           {excerpt ? (
-            <Text style={styles.excerpt} numberOfLines={4}>
+            <Text className="mt-2 text-sm leading-5 text-muted-foreground" numberOfLines={4}>
               {excerpt}
             </Text>
           ) : null}
-        </View>
-        <Ionicons name="chevron-forward" size={18} color={Colors.muted} />
+        </VStack>
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
       </Pressable>
-      <View style={styles.divider} />
-    </View>
+      <Divider className="bg-border" />
+    </Box>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-  },
-  pressed: { backgroundColor: Colors.surface },
-  leading: { width: 32, alignItems: 'center' },
-  numberBadge: {
-    position: 'absolute',
-    right: -2,
-    bottom: -5,
-    minWidth: 17,
-    height: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 9,
-    backgroundColor: Colors.primary,
-  },
-  numberText: { fontSize: 10, fontWeight: '700', color: '#FFFFFF' },
-  info: { flex: 1, minWidth: 0, marginLeft: 12 },
-  name: { fontSize: 16, fontWeight: '500', color: Colors.textPrimary },
-  meta: { marginTop: 4, fontSize: 13, color: Colors.textSecondary },
-  excerpt: {
-    marginTop: 8,
-    fontSize: 14,
-    lineHeight: 20,
-    color: Colors.textSecondary,
-  },
-  divider: { height: 1, backgroundColor: Colors.border },
-});

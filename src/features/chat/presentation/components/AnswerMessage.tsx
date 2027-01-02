@@ -1,109 +1,60 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
-import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
-
-import CitationChip from '@/src/features/chat/presentation/components/CitationChip';
-import Pressable from '@/src/shared/ui/InteractivePressable';
-import { Colors } from '@/src/core/theme/colors';
-import type { AnswerBlock, AnswerPart } from '@/src/features/chat/presentation/formatters/answer-blocks.formatter';
+import AnswerParts from '@/src/features/chat/presentation/components/AnswerParts';
+import type { AnswerBlock } from '@/src/features/chat/presentation/formatters/answer-blocks.formatter';
+import type { ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { HStack } from '@/src/shared/ui/gluestack/hstack';
+import { Pressable } from '@/src/shared/ui/gluestack/pressable';
+import { Text } from '@/src/shared/ui/gluestack/text';
+import { VStack } from '@/src/shared/ui/gluestack/vstack';
 
 type Props = {
   blocks: AnswerBlock[];
   onCitePress?: (index: number) => void;
-  onLongPress?: (anchor: { x: number; y: number; width: number; height: number }) => void;
+  onLongPress?: (anchor: ContextMenuAnchor) => void;
   highlighted?: boolean;
 };
 
-function Parts({
-  parts,
-  onCitePress,
-  style,
-}: {
-  parts: AnswerPart[];
-  onCitePress?: (index: number) => void;
-  style?: StyleProp<TextStyle>;
-}) {
-  return (
-    <Text style={style ?? styles.text}>
-      {parts.map((part, index) =>
-        part.type === 'citation' ? (
-          <CitationChip
-            key={`citation-${index}`}
-            label={String(part.index)}
-            onPress={onCitePress ? () => onCitePress(part.index) : undefined}
-          />
-        ) : (
-          <Text
-            key={`text-${index}`}
-            style={part.format ? styles[part.format] : undefined}
-          >
-            {part.text}
-          </Text>
-        ),
-      )}
-    </Text>
-  );
-}
+const HEADING_CLASS = {
+  1: 'mt-1.5 text-[21px] font-bold leading-[29px] text-foreground',
+  2: 'mt-1.5 text-[19px] font-bold leading-[27px] text-foreground',
+  3: 'mt-1.5 text-[17px] font-bold leading-[25px] text-foreground',
+} as const;
 
+/** Réponse de l'assistant : titres, paragraphes, listes ; appui long pour le menu. */
 export default function AnswerMessage({ blocks, onCitePress, onLongPress, highlighted }: Props) {
-  useThemedStyles(styles);
   const content = (
-    <View style={styles.container}>
+    <VStack className="gap-3">
       {blocks.map((block, index) => {
         if (block.type === 'heading') {
-          return (
-            <View
-              key={`heading-${index}`}
-            >
-              <Parts
-                parts={block.parts}
-                onCitePress={onCitePress}
-                style={[
-                styles.text,
-                styles.heading,
-                block.level === 1
-                  ? styles.heading1
-                  : block.level === 2
-                    ? styles.heading2
-                    : styles.heading3,
-                ]}
-              />
-            </View>
-          );
+          return <AnswerParts key={index} parts={block.parts} onCitePress={onCitePress} className={HEADING_CLASS[block.level]} />;
         }
-
         if (block.type === 'ordered' || block.type === 'bullet') {
           return (
-            <View key={`list-${index}`} style={styles.listRow}>
-              <Text style={styles.listMarker}>
+            <HStack key={index} className="items-start gap-2">
+              <Text className="min-w-[18px] pt-px text-base font-semibold leading-[25px] text-primary">
                 {block.type === 'ordered' ? `${block.number}.` : '•'}
               </Text>
-              <View style={styles.listContent}>
-                <Parts parts={block.parts} onCitePress={onCitePress} />
-              </View>
-            </View>
+              <Box className="flex-1">
+                <AnswerParts parts={block.parts} onCitePress={onCitePress} />
+              </Box>
+            </HStack>
           );
         }
-
-        return (
-          <View key={`paragraph-${index}`}>
-            <Parts parts={block.parts} onCitePress={onCitePress} />
-          </View>
-        );
+        return <AnswerParts key={index} parts={block.parts} onCitePress={onCitePress} />;
       })}
-    </View>
+    </VStack>
   );
 
   if (!onLongPress) return content;
 
   return (
     <Pressable
-      feedback={false}
-      onLongPress={(e) => {
-        const { pageX, pageY } = e.nativeEvent;
+      onLongPress={(event) => {
+        const { pageX, pageY } = event.nativeEvent;
         onLongPress({ x: pageX - 1, y: pageY - 1, width: 2, height: 2 });
       }}
       delayLongPress={350}
-      style={highlighted ? styles.highlighted : undefined}
+      className={highlighted ? 'opacity-90' : undefined}
       accessibilityRole="button"
       accessibilityLabel="Réponse de l'assistant"
     >
@@ -111,39 +62,3 @@ export default function AnswerMessage({ blocks, onCitePress, onLongPress, highli
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { gap: 12 },
-  highlighted: { opacity: 0.92 },
-  text: {
-    fontSize: 16,
-    lineHeight: 25,
-    color: Colors.textPrimary,
-  },
-  heading: {
-    marginTop: 6,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-  },
-  heading1: { fontSize: 21, lineHeight: 29 },
-  heading2: { fontSize: 19, lineHeight: 27 },
-  heading3: { fontSize: 17, lineHeight: 25 },
-  bold: { fontWeight: '700' },
-  italic: { fontStyle: 'italic' },
-  code: {
-    fontFamily: 'monospace',
-    fontSize: 14,
-    color: Colors.primary,
-    backgroundColor: Colors.surface,
-  },
-  listRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  listMarker: {
-    minWidth: 18,
-    paddingTop: 1,
-    fontSize: 16,
-    lineHeight: 25,
-    fontWeight: '600',
-    color: Colors.primary,
-  },
-  listContent: { flex: 1 },
-});

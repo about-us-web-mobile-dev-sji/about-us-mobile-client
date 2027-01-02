@@ -1,58 +1,24 @@
 import type { ComponentProps, ReactNode } from 'react';
-import {
-  Platform,
-  Pressable as NativePressable,
-  StyleSheet,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
-type Props = Omit<
-  ComponentProps<typeof NativePressable>,
-  'android_ripple' | 'children' | 'style'
-> & {
+import { Pressable } from '@/src/shared/ui/gluestack/pressable';
+
+type Props = Omit<ComponentProps<typeof Pressable>, 'children' | 'style'> & {
   children: ReactNode;
+  /** Diamètre de la zone tactile. */
   size?: number;
   style?: StyleProp<ViewStyle>;
 };
 
-const RIPPLE_COLOR = 'rgba(0,80,230,0.14)';
-
-export default function IconButton({
-  children,
-  size = 44,
-  style,
-  ...props
-}: Props) {
+/** Bouton rond qui ne contient qu'une icône. */
+export default function IconButton({ children, size = 44, style, className, ...props }: Props) {
   return (
-    <NativePressable
+    <Pressable
       {...props}
-      android_ripple={
-        Platform.OS === 'android'
-          ? {
-              color: RIPPLE_COLOR,
-              borderless: true,
-              radius: size / 2,
-              foreground: true,
-            }
-          : undefined
-      }
-      style={({ pressed }) => [
-        style,
-        styles.button,
-        { width: size, height: size, borderRadius: size / 2 },
-        Platform.OS !== 'android' && pressed ? styles.pressed : undefined,
-      ]}
+      className={`items-center justify-center rounded-full data-[active=true]:bg-primary/15 ${className ?? ''}`}
+      style={[style, { width: size, height: size }]}
     >
       {children}
-    </NativePressable>
+    </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { backgroundColor: RIPPLE_COLOR },
-});

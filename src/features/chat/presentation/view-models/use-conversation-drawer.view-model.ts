@@ -1,11 +1,10 @@
 import * as Haptics from 'expo-haptics';
-import type { Href } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 
 import { chatModule } from '@/src/app.module';
 import { sortConversations, type ConversationSummary } from '@/src/features/chat/domain/models/conversation';
-import { useDrawerAnimation } from '@/src/features/chat/presentation/hooks/use-drawer-animation';
 import type { ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
 
 function alertError(title: string, error: unknown, fallback: string) {
@@ -14,14 +13,14 @@ function alertError(title: string, error: unknown, fallback: string) {
 
 /**
  * Menu latéral : historique rechargé à chaque ouverture, menu d'une conversation
- * (épingler, renommer, supprimer) et navigation après fermeture.
+ * (épingler, renommer, supprimer) et navigation.
  */
 export function useConversationDrawerViewModel(
   visible: boolean,
   onClose: () => void,
   activeConversationId?: string,
 ) {
-  const animation = useDrawerAnimation(visible);
+  const router = useRouter();
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,16 +62,16 @@ export function useConversationDrawerViewModel(
   const requestClose = useCallback(() => {
     if (renaming) return setRenaming(null);
     if (menu) return setMenu(null);
-    if (animation.isInteractive()) closeDrawer();
-  }, [animation, closeDrawer, menu, renaming]);
+    closeDrawer();
+  }, [closeDrawer, menu, renaming]);
 
   const go = useCallback(
     (target: Href, replace = false) => {
-      if (!animation.isInteractive()) return;
-      animation.navigateAfterClose(target, replace);
       closeDrawer();
+      if (replace) router.replace(target);
+      else router.push(target);
     },
-    [animation, closeDrawer],
+    [closeDrawer, router],
   );
 
   const openConversation = useCallback(
@@ -152,7 +151,6 @@ export function useConversationDrawerViewModel(
   }, [activeConversationId, go, menu]);
 
   return {
-    animation,
     conversations,
     loading: visible && !loaded,
     error,

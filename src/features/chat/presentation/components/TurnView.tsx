@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 
-import { Colors } from '@/src/core/theme/colors';
 import type { Turn } from '@/src/features/chat/domain/models/turn';
 import AnswerMessage from '@/src/features/chat/presentation/components/AnswerMessage';
 import MessageActions from '@/src/features/chat/presentation/components/MessageActions';
@@ -9,7 +8,12 @@ import SourcesPill from '@/src/features/chat/presentation/components/SourcesPill
 import UserMessage from '@/src/features/chat/presentation/components/UserMessage';
 import { formatAnswer } from '@/src/features/chat/presentation/formatters/answer-blocks.formatter';
 import type { ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
-import Pressable from '@/src/shared/ui/InteractivePressable';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { HStack } from '@/src/shared/ui/gluestack/hstack';
+import { Pressable } from '@/src/shared/ui/gluestack/pressable';
+import { Spinner } from '@/src/shared/ui/gluestack/spinner';
+import { Text } from '@/src/shared/ui/gluestack/text';
+import { VStack } from '@/src/shared/ui/gluestack/vstack';
 
 type Props = {
   turn: Turn;
@@ -46,7 +50,7 @@ export default function TurnView({
   const blocks = useMemo(() => formatAnswer(turn.answer, turn.sources.length), [turn.answer, turn.sources.length]);
 
   return (
-    <View style={styles.turn} onLayout={onLayout}>
+    <Box className="mb-8" onLayout={onLayout}>
       <UserMessage
         text={turn.question}
         attachmentName={turn.attachment?.documentName}
@@ -58,25 +62,27 @@ export default function TurnView({
       />
 
       {turn.status === 'pending' && (
-        <View style={styles.generating}>
-          <ActivityIndicator color={Colors.primary} />
-          <Text style={styles.status}>Recherche dans vos documents…</Text>
-        </View>
+        <HStack className="mt-6 items-center gap-3">
+          <Spinner className="text-primary" />
+          <Text className="text-sm text-muted-foreground">Recherche dans vos documents…</Text>
+        </HStack>
       )}
 
       {turn.status === 'failed' && (
-        <View style={styles.error}>
-          <Text style={styles.errorText}>{turn.error}</Text>
+        <VStack className="mt-5 gap-3">
+          <Text className="text-sm text-destructive">{turn.error}</Text>
           <Pressable onPress={() => onRetry(turn.id)} accessibilityRole="button">
-            <Text style={styles.retry}>Réessayer</Text>
+            <Text className="text-sm font-semibold text-primary">Réessayer</Text>
           </Pressable>
-        </View>
+        </VStack>
       )}
 
-      {turn.status === 'stopped' && !turn.answer && <Text style={styles.status}>Réponse interrompue.</Text>}
+      {turn.status === 'stopped' && !turn.answer && (
+        <Text className="mt-5 text-sm text-muted-foreground">Réponse interrompue.</Text>
+      )}
 
       {turn.status === 'answered' && (
-        <View style={styles.answer}>
+        <Box className="mt-4">
           {turn.answer ? (
             <AnswerMessage
               blocks={blocks}
@@ -85,31 +91,20 @@ export default function TurnView({
               onCitePress={(number) => onCitePress(turn, number)}
             />
           ) : (
-            <Text style={styles.status}>Le service n’a pas renvoyé de réponse.</Text>
+            <Text className="mt-5 text-sm text-muted-foreground">Le service n’a pas renvoyé de réponse.</Text>
           )}
           {turn.sources.length > 0 && (
-            <View style={styles.sources}>
+            <Box className="mb-1 mt-4">
               <SourcesPill count={turn.sources.length} onPress={() => onOpenSources(turn.id)} />
-            </View>
+            </Box>
           )}
           <MessageActions
             answerText={turn.answer}
             onRegenerate={() => onRegenerate(turn.id)}
             onOpenSources={() => onOpenSources(turn.id)}
           />
-        </View>
+        </Box>
       )}
-    </View>
+    </Box>
   );
 }
-
-const styles = StyleSheet.create({
-  turn: { marginBottom: 32 },
-  generating: { marginTop: 24, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  status: { marginTop: 20, fontSize: 14, color: Colors.textSecondary },
-  error: { marginTop: 20, gap: 12 },
-  errorText: { fontSize: 14, color: Colors.danger },
-  retry: { fontSize: 14, fontWeight: '600', color: Colors.primary },
-  answer: { marginTop: 16 },
-  sources: { marginTop: 16, marginBottom: 4 },
-});

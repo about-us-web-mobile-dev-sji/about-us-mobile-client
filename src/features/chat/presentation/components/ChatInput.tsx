@@ -1,17 +1,13 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputContentSizeChangeEvent,
-} from 'react-native';
 
+import { useTheme } from '@/src/core/theme/theme';
+import { useChatInput } from '@/src/features/chat/presentation/hooks/use-chat-input';
 import IconButton from '@/src/shared/ui/IconButton';
 import PdfIcon from '@/src/shared/ui/PdfIcon';
-import { Colors } from '@/src/core/theme/colors';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { HStack } from '@/src/shared/ui/gluestack/hstack';
+import { Text } from '@/src/shared/ui/gluestack/text';
+import { Textarea, TextareaInput } from '@/src/shared/ui/gluestack/textarea';
 
 type Props = {
   placeholder?: string;
@@ -23,6 +19,7 @@ type Props = {
   onRemoveAttachment?: () => void;
 };
 
+/** Zone de saisie : document joint, question, envoi ou arrêt de la génération. */
 export default function ChatInput({
   placeholder = 'Poser une question',
   isGenerating = false,
@@ -32,168 +29,84 @@ export default function ChatInput({
   attachmentName,
   onRemoveAttachment,
 }: Props) {
-  useThemedStyles(styles);
-  const [text, setText] = useState('');
-  const [inputHeight, setInputHeight] = useState(40);
-  const canSend = text.trim().length > 0 && !isGenerating;
-
-  const onContentSizeChange = (event: TextInputContentSizeChangeEvent) => {
-    setInputHeight(Math.min(112, Math.max(40, event.nativeEvent.contentSize.height)));
-  };
-
-  const handleSend = () => {
-    if (!canSend) return;
-    onSend(text.trim());
-    setText('');
-  };
+  const { colors } = useTheme();
+  const input = useChatInput(onSend, isGenerating);
 
   return (
-    <View>
+    <Box>
       {attachmentName ? (
-        <View style={styles.attachment}>
+        <HStack className="mb-2 max-w-full items-center gap-2 self-start rounded-xl border border-border bg-card px-3 py-2">
           <PdfIcon width={20} />
-          <Text style={styles.attachmentName} numberOfLines={1}>
+          <Text className="shrink text-[13px] text-foreground" numberOfLines={1}>
             {attachmentName}
           </Text>
           <IconButton
             onPress={onRemoveAttachment}
-            size={44}
-            style={[
-              styles.removeAttachmentButton,
-              !onRemoveAttachment && styles.disabledButton,
-            ]}
             disabled={!onRemoveAttachment}
+            className="-m-[13px]"
             accessibilityRole="button"
             accessibilityLabel="Retirer le document"
           >
-            <Ionicons name="close" size={18} color={Colors.textSecondary} />
+            <Ionicons name="close" size={18} color={colors.textMuted} />
           </IconButton>
-        </View>
+        </HStack>
       ) : null}
 
-      <View style={[styles.container, { minHeight: 60, height: Math.max(60, inputHeight + 20) }]}>
+      <HStack
+        className="items-center gap-3 rounded-[30px] border border-border bg-card pl-5 pr-3"
+        style={{ minHeight: 60, height: Math.max(60, input.height + 20) }}
+      >
         <IconButton
           onPress={onAttachPress}
-          size={44}
-          style={[
-            styles.smallIconButton,
-            !onAttachPress && styles.disabledButton,
-          ]}
           disabled={!onAttachPress}
+          className="-mx-2"
           accessibilityRole="button"
           accessibilityLabel="Ajouter un document"
         >
-          <Ionicons name="add" size={28} color={Colors.textPrimary} />
+          <Ionicons name="add" size={28} color={colors.text} />
         </IconButton>
 
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder={placeholder}
-          placeholderTextColor={Colors.textSecondary}
-          style={styles.input}
-          multiline
-          scrollEnabled={inputHeight >= 112}
-          onContentSizeChange={onContentSizeChange}
-          textAlignVertical="center"
-          onSubmitEditing={handleSend}
-        />
+        <Textarea className="h-auto max-h-28 flex-1 border-0 bg-transparent">
+          <TextareaInput
+            value={input.text}
+            onChangeText={input.setText}
+            placeholder={placeholder}
+            placeholderTextColor={colors.textMuted}
+            className="px-0 py-2 text-[15px] text-foreground"
+            multiline
+            scrollEnabled={input.scrollable}
+            onContentSizeChange={input.onContentSizeChange}
+            textAlignVertical="center"
+            onSubmitEditing={input.send}
+          />
+        </Textarea>
 
         {isGenerating ? (
           <IconButton
             onPress={onStop}
-            size={44}
-            style={[
-              styles.sendHitArea,
-              !onStop && styles.disabledButton,
-            ]}
             disabled={!onStop}
+            className="-mx-1"
             accessibilityRole="button"
             accessibilityLabel="Arrêter la génération"
           >
-            <View style={styles.send}>
-              <View style={styles.stopSquare} />
-            </View>
+            <Box className="h-9 w-9 items-center justify-center rounded-full bg-border">
+              <Box className="h-3 w-3 rounded-[2.5px] border-2 border-foreground" />
+            </Box>
           </IconButton>
         ) : (
           <IconButton
-            onPress={handleSend}
-            size={44}
-            style={styles.sendHitArea}
-            disabled={!canSend}
+            onPress={input.send}
+            disabled={!input.canSend}
+            className="-mx-1"
             accessibilityRole="button"
             accessibilityLabel="Envoyer"
           >
-            <View style={[styles.send, canSend && styles.sendActive]}>
-              <Ionicons
-                name="arrow-up"
-                size={20}
-                color={canSend ? '#FFFFFF' : Colors.textPrimary}
-              />
-            </View>
+            <Box className={`h-9 w-9 items-center justify-center rounded-full ${input.canSend ? 'bg-primary' : 'bg-border'}`}>
+              <Ionicons name="arrow-up" size={20} color={input.canSend ? '#FFFFFF' : colors.text} />
+            </Box>
           </IconButton>
         )}
-      </View>
-    </View>
+      </HStack>
+    </Box>
   );
 }
-
-const styles = StyleSheet.create({
-  attachment: {
-    alignSelf: 'flex-start',
-    maxWidth: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
-  },
-  attachmentName: {
-    flexShrink: 1,
-    fontSize: 13,
-    color: Colors.textPrimary,
-  },
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingLeft: 20,
-    paddingRight: 12,
-    borderRadius: 30,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.inputBackground,
-  },
-  input: {
-    flex: 1,
-    maxHeight: 112,
-    fontSize: 15,
-    color: Colors.textPrimary,
-    paddingVertical: 8,
-  },
-  send: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.dotInactive,
-  },
-  smallIconButton: { marginHorizontal: -8 },
-  removeAttachmentButton: { marginHorizontal: -13, marginVertical: -13 },
-  sendHitArea: { marginHorizontal: -4 },
-  disabledButton: { opacity: 0.45 },
-  sendActive: { backgroundColor: Colors.primary },
-  stopSquare: {
-    width: 12,
-    height: 12,
-    borderRadius: 2.5,
-    borderWidth: 2,
-    borderColor: Colors.textPrimary,
-  },
-});

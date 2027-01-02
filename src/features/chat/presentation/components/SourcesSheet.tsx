@@ -1,10 +1,10 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-
-import BottomSheet from '@/src/shared/ui/BottomSheet';
-import SourceItem from '@/src/features/chat/presentation/components/SourceItem';
-import { Colors } from '@/src/core/theme/colors';
 import type { Source } from '@/src/features/chat/domain/models/source';
+import SourceItem from '@/src/features/chat/presentation/components/SourceItem';
 import { formatSourceLocation } from '@/src/features/chat/presentation/formatters/source.formatter';
+import BottomSheet from '@/src/shared/ui/BottomSheet';
+import { ActionsheetScrollView } from '@/src/shared/ui/gluestack/actionsheet';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { Text } from '@/src/shared/ui/gluestack/text';
 
 type Props = {
   visible: boolean;
@@ -13,10 +13,11 @@ type Props = {
   onSelect: (source: Source) => void;
 };
 
+/** Toutes les sources d'une réponse. */
 export default function SourcesSheet({ visible, sources, onClose, onSelect }: Props) {
   return (
     <BottomSheet visible={visible} title="Sources citées" onClose={onClose}>
-      <ScrollView style={styles.list} contentContainerStyle={styles.content}>
+      <ActionsheetScrollView className="max-h-[480px]" contentContainerClassName="pb-2">
         {sources.length > 0 ? (
           sources.map((source, index) => (
             <SourceItem
@@ -29,18 +30,13 @@ export default function SourcesSheet({ visible, sources, onClose, onSelect }: Pr
             />
           ))
         ) : (
-          <View style={styles.empty}>
-            <Text style={styles.emptyText}>Aucune référence n’a été fournie pour cette réponse.</Text>
-          </View>
+          <Box className="px-5 py-7">
+            <Text className="text-sm leading-[21px] text-muted-foreground">
+              Aucune référence n’a été fournie pour cette réponse.
+            </Text>
+          </Box>
         )}
-      </ScrollView>
+      </ActionsheetScrollView>
     </BottomSheet>
   );
 }
-
-const styles = StyleSheet.create({
-  list: { maxHeight: '72%' },
-  content: { paddingBottom: 8 },
-  empty: { paddingHorizontal: 20, paddingVertical: 28 },
-  emptyText: { fontSize: 14, lineHeight: 21, color: Colors.textSecondary },
-});

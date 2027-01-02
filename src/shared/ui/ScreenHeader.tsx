@@ -1,8 +1,9 @@
-import { useTheme } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
 
+import { useTheme } from '@/src/core/theme/theme';
 import IconButton from '@/src/shared/ui/IconButton';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { Heading } from '@/src/shared/ui/gluestack/heading';
 
 type Props = {
   title: string;
@@ -10,44 +11,22 @@ type Props = {
   backAccessibilityLabel?: string;
 };
 
-export default function ScreenHeader({
-  title,
-  onBack,
-  backAccessibilityLabel = 'Retour',
-}: Props) {
+/** En-tête d'écran : retour à gauche, titre centré. */
+export default function ScreenHeader({ title, onBack, backAccessibilityLabel = 'Retour' }: Props) {
   const { colors } = useTheme();
-
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <Box className="h-14 items-center justify-center bg-background px-14">
       <IconButton
         onPress={onBack}
-        size={44}
-        style={styles.back}
+        className="absolute left-1.5"
         accessibilityRole="button"
         accessibilityLabel={backAccessibilityLabel}
       >
         <Ionicons name="chevron-back" size={24} color={colors.text} />
       </IconButton>
-      <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
+      <Heading className="text-[17px] font-bold text-foreground" numberOfLines={1}>
         {title}
-      </Text>
-    </View>
+      </Heading>
+    </Box>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    height: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 56,
-  },
-  back: {
-    position: 'absolute',
-    left: 6,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '700',
-  },
-});

@@ -1,49 +1,22 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
-import { StyleSheet, Text, View } from 'react-native';
-
-import { Colors } from '@/src/core/theme/colors';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { Text } from '@/src/shared/ui/gluestack/text';
 
 type Props = { width?: number };
 
-export default function PdfIcon({
-  width = 32 
-}: Props) {
-  useThemedStyles(styles);
-  const height = width * 1.25;
-
+/** Pictogramme de fichier PDF, à l'échelle de `width`. */
+export default function PdfIcon({ width = 32 }: Props) {
   return (
-    <View
-      style={[
-        styles.icon,
-        { width, height, borderRadius: width * 0.16, paddingBottom: width * 0.19 },
-      ]}
+    <Box
+      className="items-center justify-end overflow-hidden bg-destructive"
+      style={{ width, height: width * 1.25, borderRadius: width * 0.16, paddingBottom: width * 0.19 }}
     >
-      <View
-        style={[
-          styles.corner,
-          { width: width * 0.34, height: width * 0.34, borderBottomLeftRadius: width * 0.12 },
-        ]}
+      <Box
+        className="absolute right-0 top-0 bg-white/35"
+        style={{ width: width * 0.34, height: width * 0.34, borderBottomLeftRadius: width * 0.12 }}
       />
-      <Text style={[styles.label, { fontSize: width * 0.28 }]}>PDF</Text>
-    </View>
+      <Text className="font-extrabold text-white" style={{ fontSize: width * 0.28 }}>
+        PDF
+      </Text>
+    </Box>
   );
 }
-
-const styles = StyleSheet.create({
-  icon: {
-    backgroundColor: Colors.danger,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    overflow: 'hidden',
-  },
-  corner: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    backgroundColor: 'rgba(255,255,255,0.35)',
-  },
-  label: {
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-});

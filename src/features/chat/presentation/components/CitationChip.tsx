@@ -1,38 +1,18 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
-import { StyleSheet, Text } from 'react-native';
+import { Text } from '@/src/shared/ui/gluestack/text';
 
-import { Colors } from '@/src/core/theme/colors';
+type Props = { label: string; onPress?: () => void };
 
-type Props = {
-  label: string;
-  onPress?: () => void;
-};
-
-export default function CitationChip({
-  label, onPress 
-}: Props) {
-  useThemedStyles(styles);
+/** Numéro de source dans le texte d'une réponse (« [2] »). */
+export default function CitationChip({ label, onPress }: Props) {
   return (
     <Text
       onPress={onPress}
       accessibilityRole={onPress ? 'link' : undefined}
       accessibilityLabel={`Ouvrir la référence ${label}`}
       suppressHighlighting
-      style={[styles.chip, !onPress && styles.disabled]}
+      className={`rounded bg-primary/10 text-[13px] font-bold leading-[19px] ${onPress ? 'text-primary' : 'text-muted-foreground'}`}
     >
       {` ${label} `}
     </Text>
   );
 }
-
-const styles = StyleSheet.create({
-  chip: {
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: '700',
-    borderRadius: 4,
-    backgroundColor: Colors.tint,
-    color: Colors.primary,
-  },
-  disabled: { color: Colors.textSecondary },
-});

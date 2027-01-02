@@ -1,17 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import {
-  Animated,
-  Dimensions,
-  Modal,
-  Platform,
-  Pressable as NativePressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Animated, Dimensions, Modal, Platform, StyleSheet } from 'react-native';
 
-import { Colors } from '@/src/core/theme/colors';
+import { useTheme } from '@/src/core/theme/theme';
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { Divider } from '@/src/shared/ui/gluestack/divider';
+import { Pressable } from '@/src/shared/ui/gluestack/pressable';
+import { Text } from '@/src/shared/ui/gluestack/text';
 
 export type ContextMenuAnchor = { x: number; y: number; width: number; height: number };
 
@@ -28,17 +23,16 @@ type Props = {
   header?: string;
   items: ContextMenuItem[];
   onClose: () => void;
-  /** Render as an absolute overlay (inside an existing Modal) instead of its own Modal. */
-  inline?: boolean;
 };
 
 const MENU_WIDTH = 190;
 const ROW_HEIGHT = 40;
-const RADIUS = 14;
 const EDGE = 8;
 const HEADER_HEIGHT = 32;
 
-export default function ContextMenu({ visible, anchor, header, items, onClose, inline = false }: Props) {
+/** Menu contextuel placé sous (ou au-dessus de) l'élément appuyé. */
+export default function ContextMenu({ visible, anchor, header, items, onClose }: Props) {
+  const { colors } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [opacity] = useState(() => new Animated.Value(0));
   const [scale] = useState(() => new Animated.Value(0.95));
@@ -77,47 +71,44 @@ export default function ContextMenu({ visible, anchor, header, items, onClose, i
   if (left + MENU_WIDTH > window.width - EDGE) left = window.width - EDGE - MENU_WIDTH;
 
   const content = (
-    <View style={styles.overlay} pointerEvents="box-none">
+    <Box className="absolute inset-0" pointerEvents="box-none">
       <Animated.View
         pointerEvents="none"
-        style={[styles.backdrop, { opacity: opacity.interpolate({ inputRange: [0, 1], outputRange: [0, 0.18] }) }]}
+        style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: opacity.interpolate({ inputRange: [0, 1], outputRange: [0, 0.18] }) }]}
       />
-      <NativePressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Fermer le menu" />
-      <Animated.View
-        style={[
-          styles.menuShadow,
-          { top, left, opacity, transform: [{ scale }] },
-        ]}
-      >
-        <View style={styles.menu}>
-          {header ? <Text style={styles.header} numberOfLines={1}>{header}</Text> : null}
+      <Pressable className="absolute inset-0" onPress={onClose} accessibilityLabel="Fermer le menu" />
+      <Animated.View style={[styles.shadow, { top, left, width: MENU_WIDTH, opacity, transform: [{ scale }] }]}>
+        <Box className="overflow-hidden rounded-[14px] bg-background py-1">
+          {header ? (
+            <Text className="px-3 pb-1.5 pt-2.5 text-[11px] text-muted-foreground" numberOfLines={1}>
+              {header}
+            </Text>
+          ) : null}
           {items.map((item, index) => (
-            <View key={item.label}>
-              {index > 0 ? <View style={styles.separator} /> : null}
-              <NativePressable
+            <Box key={item.label}>
+              {index > 0 ? <Divider className="ml-3 bg-border" /> : null}
+              <Pressable
                 onPress={() => {
                   onClose();
                   setTimeout(item.onPress, 0);
                 }}
                 accessibilityRole="button"
-                style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+                className="h-10 flex-row items-center gap-2.5 px-3 data-[active=true]:bg-card"
               >
                 <Ionicons
                   name={item.icon}
                   size={17}
-                  color={item.danger ? Colors.danger : Colors.textSecondary}
+                  color={item.danger ? colors.danger : colors.textMuted}
                   style={styles.icon}
                 />
-                <Text style={[styles.label, item.danger && styles.danger]}>{item.label}</Text>
-              </NativePressable>
-            </View>
+                <Text className={`text-sm ${item.danger ? 'text-destructive' : 'text-foreground'}`}>{item.label}</Text>
+              </Pressable>
+            </Box>
           ))}
-        </View>
+        </Box>
       </Animated.View>
-    </View>
+    </Box>
   );
-
-  if (inline) return content;
 
   return (
     <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
@@ -127,45 +118,15 @@ export default function ContextMenu({ visible, anchor, header, items, onClose, i
 }
 
 const styles = StyleSheet.create({
-  overlay: { ...StyleSheet.absoluteFill },
-  backdrop: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: '#000',
-  },
-  menuShadow: {
+  backdrop: { backgroundColor: '#000' },
+  shadow: {
     position: 'absolute',
-    width: MENU_WIDTH,
-    borderRadius: RADIUS,
-    backgroundColor: Colors.background,
+    borderRadius: 14,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.12,
     shadowRadius: 20,
     elevation: 8,
   },
-  menu: {
-    borderRadius: RADIUS,
-    overflow: 'hidden',
-    backgroundColor: Colors.background,
-    paddingVertical: 4,
-  },
-  header: {
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 6,
-    fontSize: 11,
-    color: Colors.textSecondary,
-  },
-  row: {
-    height: ROW_HEIGHT,
-    paddingHorizontal: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
   icon: { width: 20, textAlign: 'center' },
-  rowPressed: { backgroundColor: Colors.surface },
-  label: { fontSize: 14, color: Colors.textPrimary },
-  danger: { color: Colors.danger },
-  separator: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.border, marginLeft: 12 },
 });

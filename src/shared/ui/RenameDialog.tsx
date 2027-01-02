@@ -1,116 +1,62 @@
 import { useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Pressable as NativePressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
 
-import Pressable from '@/src/shared/ui/InteractivePressable';
-import { Colors } from '@/src/core/theme/colors';
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogBody,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+} from '@/src/shared/ui/gluestack/alert-dialog';
+import { Button, ButtonText } from '@/src/shared/ui/gluestack/button';
+import { Heading } from '@/src/shared/ui/gluestack/heading';
+import { Input, InputField } from '@/src/shared/ui/gluestack/input';
 
 type Props = {
   initialValue: string;
   onClose: () => void;
   onSave: (title: string) => void;
-  /** Rendu en surimpression dans un Modal déjà ouvert (sidebar). */
-  inline?: boolean;
 };
 
-/** À monter uniquement quand le popup doit être visible. */
-export default function RenameDialog({ initialValue, onClose, onSave, inline = false }: Props) {
+/** Boîte de dialogue de renommage. À monter uniquement quand elle doit être visible. */
+export default function RenameDialog({ initialValue, onClose, onSave }: Props) {
   const [value, setValue] = useState(initialValue);
-  const canSave = value.trim().length > 0;
+  const title = value.trim();
   const save = () => {
-    if (canSave) onSave(value.trim());
+    if (title) onSave(title);
   };
 
-  const content = (
-    <KeyboardAvoidingView behavior="padding" style={styles.overlay}>
-      <NativePressable
-        style={StyleSheet.absoluteFill}
-        onPress={onClose}
-        accessibilityLabel="Fermer"
-      />
-      <View style={styles.card}>
-        <Text style={styles.title}>Renommer la conversation</Text>
-        <TextInput
-          value={value}
-          onChangeText={setValue}
-          maxLength={120}
-          autoFocus
-          selectTextOnFocus
-          returnKeyType="done"
-          onSubmitEditing={save}
-          accessibilityLabel="Nom de la conversation"
-          style={styles.input}
-        />
-        <View style={styles.actions}>
-          <Pressable onPress={onClose} accessibilityRole="button" style={styles.button}>
-            <Text style={styles.cancel}>Annuler</Text>
-          </Pressable>
-          <Pressable
-            onPress={save}
-            disabled={!canSave}
-            accessibilityRole="button"
-            style={[styles.button, styles.primary, !canSave && styles.disabled]}
-          >
-            <Text style={styles.primaryText}>Enregistrer</Text>
-          </Pressable>
-        </View>
-      </View>
-    </KeyboardAvoidingView>
-  );
-
-  if (inline) return <View style={StyleSheet.absoluteFill}>{content}</View>;
-
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      {content}
-    </Modal>
+    <AlertDialog isOpen onClose={onClose} size="sm">
+      <AlertDialogBackdrop />
+      <AlertDialogContent className="w-full max-w-[320px] rounded-2xl p-4">
+        <AlertDialogHeader>
+          <Heading className="text-base font-bold text-foreground">Renommer la conversation</Heading>
+        </AlertDialogHeader>
+        <AlertDialogBody className="mt-3">
+          <Input className="h-11 rounded-xl border-border">
+            <InputField
+              value={value}
+              onChangeText={setValue}
+              maxLength={120}
+              autoFocus
+              selectTextOnFocus
+              returnKeyType="done"
+              onSubmitEditing={save}
+              accessibilityLabel="Nom de la conversation"
+              className="text-[15px] text-foreground"
+            />
+          </Input>
+        </AlertDialogBody>
+        <AlertDialogFooter className="mt-4 justify-end gap-2">
+          <Button variant="ghost" className="h-10 rounded-full px-4" onPress={onClose}>
+            <ButtonText className="text-sm font-semibold text-muted-foreground">Annuler</ButtonText>
+          </Button>
+          <Button className="h-10 rounded-full px-4" onPress={save} isDisabled={!title}>
+            <ButtonText className="text-sm font-bold text-primary-foreground">Enregistrer</ButtonText>
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
-
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  card: {
-    width: '100%',
-    maxWidth: 320,
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: Colors.background,
-  },
-  title: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
-  input: {
-    marginTop: 12,
-    height: 44,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 12,
-    fontSize: 15,
-    color: Colors.textPrimary,
-  },
-  actions: { marginTop: 16, flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
-  button: {
-    height: 40,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cancel: { fontSize: 14, fontWeight: '600', color: Colors.textSecondary },
-  primary: { backgroundColor: Colors.primary },
-  primaryText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
-  disabled: { opacity: 0.45 },
-});

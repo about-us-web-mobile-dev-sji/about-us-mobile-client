@@ -1,30 +1,21 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
-import { Image } from 'expo-image';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
-type Props = {
-  width?: number;
-  style?: StyleProp<ViewStyle>;
-};
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { Image } from '@/src/shared/ui/gluestack/image';
+
+type Props = { width?: number; style?: StyleProp<ViewStyle> };
 
 const RATIO = 330 / 212; // largeur / hauteur du logo
 
-export default function AppLogo({
-  width = 64, style 
-}: Props) {
-  useThemedStyles(styles);
+export default function AppLogo({ width = 64, style }: Props) {
   return (
-    <View style={[{ width, height: width / RATIO }, style]}>
+    <Box style={[{ width, height: width / RATIO }, style]}>
       <Image
         source={require('@/assets/images/logo.png')}
-        style={styles.image}
-        contentFit="contain"
-        accessibilityLabel="Logo About-us"
+        size="full"
+        resizeMode="contain"
+        alt="Logo About-us"
       />
-    </View>
+    </Box>
   );
 }
-
-const styles = StyleSheet.create({
-  image: { width: '100%', height: '100%' },
-});

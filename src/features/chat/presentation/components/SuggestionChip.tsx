@@ -1,42 +1,16 @@
-import { useThemedStyles } from '@/src/core/theme/theme';
-import { StyleSheet, Text } from 'react-native';
+import { Button, ButtonText } from '@/src/shared/ui/gluestack/button';
 
-import Pressable from '@/src/shared/ui/InteractivePressable';
-import { Colors } from '@/src/core/theme/colors';
+type Props = { label: string; onPress: () => void };
 
-type Props = {
-  label: string;
-  onPress: () => void;
-};
-
-export default function SuggestionChip({
-  label, onPress 
-}: Props) {
-  useThemedStyles(styles);
+/** Question suggérée sur l'écran d'accueil du chat. */
+export default function SuggestionChip({ label, onPress }: Props) {
   return (
-    <Pressable
+    <Button
+      variant="secondary"
       onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
+      className="h-[38px] self-start rounded-full bg-card px-4 data-[active=true]:opacity-60"
     >
-      <Text style={styles.label}>{label}</Text>
-    </Pressable>
+      <ButtonText className="text-sm font-medium text-foreground">{label}</ButtonText>
+    </Button>
   );
 }
-
-const styles = StyleSheet.create({
-  chip: {
-    alignSelf: 'flex-start',
-    height: 38,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    borderRadius: 19,
-    backgroundColor: Colors.surface,
-  },
-  pressed: { opacity: 0.6 },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: Colors.textPrimary,
-  },
-});
