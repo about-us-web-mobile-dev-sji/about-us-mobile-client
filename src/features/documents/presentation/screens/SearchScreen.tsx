@@ -11,17 +11,18 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import PdfIcon from '@/src/shared/ui/PdfIcon';
 import Pressable from '@/src/shared/ui/InteractivePressable';
 import IconButton from '@/src/shared/ui/IconButton';
 import ScreenHeader from '@/src/shared/ui/ScreenHeader';
 import { Colors } from '@/src/core/theme/colors';
-import { useResourceSearch } from '@/src/features/documents/application/use-school-resources';
+import DocumentRow from '@/src/features/documents/presentation/components/DocumentRow';
+import { useDocumentSearchViewModel } from '@/src/features/documents/presentation/view-models/use-document-search.view-model';
 
 export default function SearchScreen() {
   useThemedStyles(styles);
   const router = useRouter();
-  const { query, setQuery, documents, loading, error, retry } = useResourceSearch();
+  const { query, setQuery, clear, documents, loading, error, retry, openDocument, title, emptyMessage } =
+    useDocumentSearchViewModel();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -42,7 +43,7 @@ export default function SearchScreen() {
           />
           {query.length > 0 && (
             <IconButton
-              onPress={() => setQuery('')}
+              onPress={clear}
               size={44}
               style={styles.clearButton}
               accessibilityRole="button"
@@ -56,7 +57,7 @@ export default function SearchScreen() {
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.sectionTitle}>
-          {query.trim() ? 'Résultats dans la médiathèque' : 'Documents de votre école'}
+          {title}
         </Text>
 
         {loading && <ActivityIndicator style={styles.status} color={Colors.primary} />}
@@ -72,38 +73,13 @@ export default function SearchScreen() {
         )}
 
         {!loading && !error && documents.length === 0 && (
-          <Text style={styles.empty}>
-            {query.trim()
-              ? `Aucun document ne correspond à « ${query.trim()} ».`
-              : 'Aucun document n’est disponible dans cette médiathèque.'}
-          </Text>
+          <Text style={styles.empty}>{emptyMessage}</Text>
         )}
 
         {!loading &&
           !error &&
-          documents.map((doc) => (
-            <Pressable
-              key={doc.id}
-              onPress={() =>
-                router.push({
-                  pathname: '/document',
-                  params: { resourceId: doc.id, title: doc.nom, url: doc.url },
-                })
-              }
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-            >
-              <PdfIcon width={28} />
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle} numberOfLines={1}>
-                  {doc.nom}
-                </Text>
-                <Text style={styles.rowMeta}>
-                  {doc.typeFichier} · {formatSize(doc.taille)}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={20} color={Colors.muted} />
-            </Pressable>
+          documents.map((document) => (
+            <DocumentRow key={document.id} document={document} onPress={openDocument} iconWidth={28} />
           ))}
 
         <Text style={styles.historyNote}>
@@ -114,11 +90,6 @@ export default function SearchScreen() {
   );
 }
 
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
-}
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
@@ -150,18 +121,6 @@ const styles = StyleSheet.create({
   status: { marginHorizontal: 16, marginTop: 24, textAlign: 'center' },
   error: { color: Colors.danger, textAlign: 'center' },
   retry: { marginTop: 8, color: Colors.primary, textAlign: 'center' },
-  row: {
-    minHeight: 68,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    gap: 12,
-  },
-  pressed: { backgroundColor: Colors.surface },
-  rowText: { flex: 1 },
-  rowTitle: { fontSize: 16, color: Colors.textPrimary },
-  rowMeta: { marginTop: 3, fontSize: 13, color: Colors.textSecondary },
   empty: {
     marginHorizontal: 24,
     marginTop: 28,

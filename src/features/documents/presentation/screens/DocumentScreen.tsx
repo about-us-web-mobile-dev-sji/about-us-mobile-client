@@ -1,15 +1,5 @@
 import { useThemedStyles } from '@/src/core/theme/theme';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Linking,
-  Share,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import DocumentActionsSheet from '@/src/features/documents/presentation/components/DocumentActionsSheet';
@@ -17,79 +7,48 @@ import DocumentHeader from '@/src/features/documents/presentation/components/Doc
 import DocumentToolbar from '@/src/features/documents/presentation/components/DocumentToolbar';
 import Pressable from '@/src/shared/ui/InteractivePressable';
 import { Colors } from '@/src/core/theme/colors';
-import { useResourceUrl } from '@/src/features/documents/application/use-school-resources';
+import { useDocumentViewerViewModel } from '@/src/features/documents/presentation/view-models/use-document-viewer.view-model';
 
 export default function DocumentScreen() {
   useThemedStyles(styles);
-  const router = useRouter();
-  const { resourceId, title, url } = useLocalSearchParams<{
-    resourceId?: string;
-    title?: string;
-    url?: string;
-  }>();
-  const [actionsVisible, setActionsVisible] = useState(false);
-  const { resourceUrl, resourceError } = useResourceUrl(resourceId, url);
-  const documentTitle = title || 'Document';
-  const isRemoteResource = Boolean(resourceId);
-
-  const openRemoteDocument = async () => {
-    if (!resourceUrl) {
-      Alert.alert('Document indisponible', resourceError ?? 'Le lien du document est absent.');
-      return;
-    }
-    try {
-      await Linking.openURL(resourceUrl);
-    } catch (error) {
-      Alert.alert(
-        'Ouverture impossible',
-        error instanceof Error ? error.message : 'Le lien du document n’a pas pu être ouvert.',
-      );
-    }
-  };
-
-  const onDownload = () => {
-    Alert.alert(
-      'Téléchargement indisponible',
-      'Le téléchargement des documents hors ligne n’est pas encore pris en charge.',
-    );
-  };
+  const viewer = useDocumentViewerViewModel();
 
   return (
     <View style={styles.container}>
 
       <SafeAreaView edges={['top']} style={styles.top}>
         <DocumentHeader
-          title={documentTitle}
-          subtitle={isRemoteResource ? 'Médiathèque' : '14 / 32'}
-          onBack={() => router.back()}
-          onSearch={() => router.push('/search')}
+          title={viewer.title}
+          subtitle={viewer.fromLibrary ? 'Médiathèque' : '14 / 32'}
+          onBack={viewer.back}
+          onSearch={viewer.search}
         />
         <DocumentToolbar
-          label={isRemoteResource ? 'Document de la médiathèque' : 'Aucun document'}
-          onEditPress={() => setActionsVisible(true)}
-          onDownloadPress={onDownload}
-          onMorePress={() => setActionsVisible(true)}
+          label={viewer.fromLibrary ? 'Document de la médiathèque' : 'Aucun document'}
+          onEditPress={viewer.showActions}
+          onDownloadPress={viewer.download}
+          onMorePress={viewer.showActions}
         />
       </SafeAreaView>
 
       <View style={styles.pageArea}>
-        {isRemoteResource ? (
+        {viewer.fromLibrary ? (
           <View style={styles.remoteDocument}>
-            {resourceUrl ? (
+            {viewer.documentUrl ? (
               <>
                 <Text style={styles.remoteText}>
                   Le document est stocké dans la médiathèque de votre école.
                 </Text>
                 <Pressable
-                  onPress={openRemoteDocument}
+                  onPress={viewer.open}
                   accessibilityRole="button"
                   style={styles.openButton}
                 >
                   <Text style={styles.openButtonText}>Ouvrir le document</Text>
                 </Pressable>
               </>
-            ) : resourceError ? (
-              <Text style={styles.remoteError}>{resourceError}</Text>
+            ) : viewer.error ? (
+              <Text style={styles.remoteError}>{viewer.error}</Text>
             ) : (
               <ActivityIndicator color={Colors.primary} />
             )}
@@ -100,7 +59,7 @@ export default function DocumentScreen() {
               Aucun document sélectionné. Choisissez un document dans la médiathèque.
             </Text>
             <Pressable
-              onPress={() => router.replace('/documents')}
+              onPress={viewer.browse}
               accessibilityRole="button"
               style={styles.openButton}
             >
@@ -111,34 +70,10 @@ export default function DocumentScreen() {
       </View>
 
       <DocumentActionsSheet
-        visible={actionsVisible}
-        onClose={() => setActionsVisible(false)}
-        onShare={async () => {
-          setActionsVisible(false);
-          if (!isRemoteResource || !resourceUrl) {
-            Alert.alert('Partager', 'Aucun lien de document disponible.');
-            return;
-          }
-          try {
-            await Share.share({ message: resourceUrl });
-          } catch (error) {
-            Alert.alert(
-              'Partage impossible',
-              error instanceof Error ? error.message : 'Le lien n’a pas pu être partagé.',
-            );
-          }
-        }}
-        onAskAbout={() => {
-          setActionsVisible(false);
-          router.push({
-            pathname: '/chat',
-            params: {
-              question: 'Résume ce document',
-              document: resourceId ?? '',
-              documentName: documentTitle,
-            },
-          });
-        }}
+        visible={viewer.actionsVisible}
+        onClose={viewer.hideActions}
+        onShare={viewer.share}
+        onAskAbout={viewer.askAbout}
       />
     </View>
   );

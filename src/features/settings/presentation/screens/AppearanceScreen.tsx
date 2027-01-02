@@ -4,34 +4,12 @@ import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'rea
 
 import ScreenHeader from '@/src/shared/ui/ScreenHeader';
 import type { Language } from '@/src/core/i18n/language';
-import { LANGUAGES, useLanguage } from '@/src/core/i18n/language';
-import type { ThemePreference } from '@/src/core/theme/theme';
-import { useTheme } from '@/src/core/theme/theme';
-
-type ThemeOption = {
-  value: ThemePreference;
-  labelKey: 'appearance.theme.system' | 'appearance.theme.light' | 'appearance.theme.dark';
-};
-
-const THEME_OPTIONS: readonly ThemeOption[] = [
-  { value: 'system', labelKey: 'appearance.theme.system' },
-  { value: 'light', labelKey: 'appearance.theme.light' },
-  { value: 'dark', labelKey: 'appearance.theme.dark' },
-];
+import { useAppearanceViewModel } from '@/src/features/settings/presentation/view-models/use-appearance.view-model';
 
 export default function AppearanceScreen() {
   const router = useRouter();
-  const { preference, mode, colors, setTheme } = useTheme();
-  const { language, setLanguage, t } = useLanguage();
-
-  const themeOptions = THEME_OPTIONS.map((option) => ({
-    ...option,
-    label: t(option.labelKey),
-  }));
-  const languageOptions = LANGUAGES.map((option) => ({
-    ...option,
-    label: t(option.labelKey),
-  }));
+  const { t, colors, mode, theme: preference, setTheme, themeOptions, language, setLanguage, languageOptions } =
+    useAppearanceViewModel();
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>

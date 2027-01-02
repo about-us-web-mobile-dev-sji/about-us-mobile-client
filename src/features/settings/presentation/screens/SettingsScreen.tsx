@@ -1,9 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -19,82 +17,19 @@ import SettingsRow from '@/src/features/settings/presentation/components/Setting
 import SettingsSection from '@/src/features/settings/presentation/components/SettingsSection';
 import { Colors } from '@/src/core/theme/colors';
 import { useAccountViewModel } from '@/src/features/settings/presentation/view-models/use-account.view-model';
-import type { AppPreferences } from '@/src/features/settings/domain/preferences';
-import { usePreferences } from '@/src/features/settings/application/use-preferences';
+import { usePreferencesViewModel } from '@/src/features/settings/presentation/view-models/use-preferences.view-model';
+import { useSettingsSheetsViewModel } from '@/src/features/settings/presentation/view-models/use-settings-sheets.view-model';
 import { useLanguage } from '@/src/core/i18n/language';
 import { useTheme } from '@/src/core/theme/theme';
-
-// Appearance and language are handled by ThemeProvider / LanguageProvider (/settings/appearance).
-type PreferenceKey = 'answerStyle';
-type PreferenceOption = AppPreferences[PreferenceKey];
-
-type SettingPicker = {
-  title: string;
-  description: string;
-  key: PreferenceKey;
-  options: PreferenceOption[];
-};
-
-const PICKERS: Record<PreferenceKey, Omit<SettingPicker, 'key'>> = {
-  answerStyle: {
-    title: 'Réponses de l’assistant',
-    description: 'Enregistré sur cet appareil. Ce choix ne modifie pas encore les réponses du service.',
-    options: ['Concis', 'Équilibré', 'Détaillé'],
-  },
-};
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { preference: themePreference, colors } = useTheme();
   const { language, t } = useLanguage();
-  const {
-    user,
-    loading: profileLoading,
-    error: profileError,
-    role: userRole,
-    signOut,
-  } = useAccountViewModel();
-  const {
-    preferences,
-    loading: preferencesLoading,
-    loadError: preferencesLoadError,
-    saving,
-    save: savePreferences,
-  } = usePreferences();
-  const [picker, setPicker] = useState<SettingPicker | null>(null);
-  const [info, setInfo] = useState<{ title: string; message: string } | null>(null);
-  const [logoutVisible, setLogoutVisible] = useState(false);
-
-  useEffect(() => {
-    if (preferencesLoadError) Alert.alert('Préférences indisponibles', preferencesLoadError);
-  }, [preferencesLoadError]);
-
-  const persist = async (next: AppPreferences) => {
-    try {
-      await savePreferences(next);
-    } catch (cause) {
-      Alert.alert(
-        'Enregistrement impossible',
-        cause instanceof Error ? cause.message : 'La préférence n’a pas pu être enregistrée.',
-      );
-    }
-  };
-
-  const openPicker = (key: PreferenceKey) => {
-    setPicker({ key, ...PICKERS[key] });
-  };
-
-  const selectOption = (option: PreferenceOption) => {
-    if (!picker) return;
-    const next = { ...preferences, [picker.key]: option };
-    void persist(next);
-    setPicker(null);
-  };
-
-  const onLogout = () => {
-    setLogoutVisible(false);
-    void signOut();
-  };
+  const account = useAccountViewModel();
+  const { user, loading: profileLoading, error: profileError } = account;
+  const preferences = usePreferencesViewModel();
+  const sheets = useSettingsSheetsViewModel(account);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -107,7 +42,7 @@ export default function SettingsScreen() {
           <ProfileCard
             name={user.email}
             email="Compte Google"
-            school={userRole}
+            school={account.role}
           />
         ) : (
           <Pressable
@@ -127,27 +62,13 @@ export default function SettingsScreen() {
             icon="person-outline"
             label="Compte Google connecté"
             value={user?.email ? 'Connecté' : undefined}
-            onPress={() =>
-              setInfo({
-                title: 'Compte Google',
-                message: user
-                  ? `${user.email}\nRôle : ${userRole}`
-                  : profileError ?? 'Aucune session active.',
-              })
-            }
+            onPress={() => sheets.showInfo('account')}
           />
           <SettingsRow
             icon="phone-portrait-outline"
             label="Session de cet appareil"
             value={user ? 'Active' : 'Indisponible'}
-            onPress={() =>
-              setInfo({
-                title: 'Session',
-                message: user
-                  ? 'Cet appareil est connecté au compte affiché ci-dessus.'
-                  : 'Reconnectez-vous pour rétablir votre session.',
-              })
-            }
+            onPress={() => sheets.showInfo('session')}
           />
         </SettingsSection>
 
@@ -167,11 +88,11 @@ export default function SettingsScreen() {
           <SettingsRow
             icon="sparkles-outline"
             label="Réponses de l’assistant"
-            value={preferences.answerStyle}
-            onPress={() => openPicker('answerStyle')}
+            value={preferences.preferences.answerStyle}
+            onPress={preferences.openAnswerStylePicker}
           />
           <Text style={styles.note}>
-            {preferencesLoading || saving
+            {preferences.busy
               ? 'Chargement des préférences…'
               : 'Préférences enregistrées uniquement sur cet appareil.'}
           </Text>
@@ -179,12 +100,7 @@ export default function SettingsScreen() {
             icon="notifications-outline"
             label="Notifications push"
             value="Non configurées"
-            onPress={() =>
-              setInfo({
-                title: 'Notifications push',
-                message: 'Les notifications push ne sont pas encore connectées à cette application.',
-              })
-            }
+            onPress={() => sheets.showInfo('notifications')}
           />
         </SettingsSection>
 
@@ -198,12 +114,7 @@ export default function SettingsScreen() {
             icon="wifi-outline"
             label="Téléchargement Wi-Fi uniquement"
             value="Indisponible"
-            onPress={() =>
-              setInfo({
-                title: 'Téléchargements hors ligne',
-                message: 'Le téléchargement local des documents n’est pas encore implémenté.',
-              })
-            }
+            onPress={() => sheets.showInfo('offline')}
           />
         </SettingsSection>
 
@@ -212,18 +123,13 @@ export default function SettingsScreen() {
             icon="lock-closed-outline"
             label="Historique des conversations"
             value="Non synchronisé"
-            onPress={() =>
-              setInfo({
-                title: 'Historique',
-                message: 'Le backend ne propose pas encore d’API pour enregistrer ou récupérer l’historique des conversations.',
-              })
-            }
+            onPress={() => sheets.showInfo('history')}
           />
         </SettingsSection>
 
         <SettingsSection title={t('settings.session.title')}>
           <Pressable
-            onPress={() => setLogoutVisible(true)}
+            onPress={sheets.askLogout}
             accessibilityRole="button"
             style={({ pressed }) => [styles.logoutRow, pressed && styles.pressed]}
           >
@@ -234,58 +140,55 @@ export default function SettingsScreen() {
       </ScrollView>
 
       <BottomSheet
-        visible={picker !== null}
-        title={picker?.title ?? ''}
-        onClose={() => setPicker(null)}
+        visible={preferences.pickerVisible}
+        title="Réponses de l’assistant"
+        onClose={preferences.closeAnswerStylePicker}
       >
-        {picker ? (
-          <View style={styles.sheetContent}>
-            <Text style={styles.sheetDescription}>{picker.description}</Text>
-            {picker.options.map((option) => {
-              const selected = preferences[picker.key] === option;
-              return (
-                <Pressable
-                  key={option}
-                  onPress={() => selectOption(option)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected }}
-                  style={({ pressed }) => [
-                    styles.optionRow,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <Text style={styles.optionLabel}>{option}</Text>
-                  <Ionicons
-                    name={selected ? 'radio-button-on' : 'radio-button-off'}
-                    size={22}
-                    color={selected ? Colors.primary : Colors.muted}
-                  />
-                </Pressable>
-              );
-            })}
-          </View>
-        ) : null}
+        <View style={styles.sheetContent}>
+          <Text style={styles.sheetDescription}>
+            Enregistré sur cet appareil. Ce choix ne modifie pas encore les réponses du service.
+          </Text>
+          {preferences.answerStyles.map((option) => {
+            const selected = preferences.preferences.answerStyle === option;
+            return (
+              <Pressable
+                key={option}
+                onPress={() => void preferences.selectAnswerStyle(option)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+                style={({ pressed }) => [styles.optionRow, pressed && styles.pressed]}
+              >
+                <Text style={styles.optionLabel}>{option}</Text>
+                <Ionicons
+                  name={selected ? 'radio-button-on' : 'radio-button-off'}
+                  size={22}
+                  color={selected ? Colors.primary : Colors.muted}
+                />
+              </Pressable>
+            );
+          })}
+        </View>
       </BottomSheet>
 
       <BottomSheet
-        visible={info !== null}
-        title={info?.title ?? ''}
-        onClose={() => setInfo(null)}
+        visible={sheets.info !== null}
+        title={sheets.info?.title ?? ''}
+        onClose={sheets.hideInfo}
       >
-        <Text style={styles.infoMessage}>{info?.message}</Text>
+        <Text style={styles.infoMessage}>{sheets.info?.message}</Text>
       </BottomSheet>
 
       <BottomSheet
-        visible={logoutVisible}
+        visible={sheets.logoutVisible}
         title="Se déconnecter ?"
-        onClose={() => setLogoutVisible(false)}
+        onClose={sheets.cancelLogout}
       >
         <View style={styles.logoutSheet}>
           <Text style={styles.sheetDescription}>
             Vous devrez vous reconnecter avec votre compte Google pour accéder à nouveau aux services.
           </Text>
           <Pressable
-            onPress={onLogout}
+            onPress={sheets.confirmLogout}
             accessibilityRole="button"
             style={({ pressed }) => [
               styles.confirmLogout,

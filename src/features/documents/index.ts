@@ -1,4 +1,4 @@
-// API publique de la feature documents, pour les autres features.
+// Ce que les autres features peuvent utiliser de documents (le chat, pour joindre un document).
 export { default as AttachDocumentSheet } from './presentation/components/AttachDocumentSheet';
-export { useDocumentPicker } from './application/use-school-resources';
-export type { SchoolResource } from './domain/school-resource';
+export { useDocumentPickerViewModel as useDocumentPicker } from './presentation/view-models/use-document-picker.view-model';
+export type { Document } from './domain/models/document';

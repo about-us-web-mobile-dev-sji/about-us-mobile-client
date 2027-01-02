@@ -12,15 +12,16 @@ import BottomSheet from '@/src/shared/ui/BottomSheet';
 import Pressable from '@/src/shared/ui/InteractivePressable';
 import PdfIcon from '@/src/shared/ui/PdfIcon';
 import { Colors } from '@/src/core/theme/colors';
-import type { SchoolResource } from '@/src/features/documents/domain/school-resource';
+import type { Document } from '@/src/features/documents/domain/models/document';
+import { formatDocumentMeta } from '@/src/features/documents/presentation/formatters/document-meta.formatter';
 
 type Props = {
   visible: boolean;
   onClose: () => void;
-  documents: SchoolResource[];
+  documents: Document[];
   loading: boolean;
   error: string | null;
-  onSelect: (doc: SchoolResource) => void;
+  onSelect: (doc: Document) => void;
 };
 
 export default function AttachDocumentSheet({
@@ -60,10 +61,10 @@ export default function AttachDocumentSheet({
               <PdfIcon width={28} />
               <View style={styles.info}>
                 <Text style={styles.name} numberOfLines={1}>
-                  {doc.nom}
+                  {doc.name}
                 </Text>
                 <Text style={styles.meta}>
-                  {doc.typeFichier} · {formatSize(doc.taille)}
+                  {formatDocumentMeta(doc)}
                 </Text>
               </View>
             </Pressable>
@@ -75,11 +76,6 @@ export default function AttachDocumentSheet({
   );
 }
 
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
-}
 
 const styles = StyleSheet.create({
   content: { paddingBottom: 8 },
