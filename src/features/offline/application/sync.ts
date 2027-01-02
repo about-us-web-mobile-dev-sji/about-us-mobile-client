@@ -1,4 +1,4 @@
-import { offlineQueue } from './offline-queue';
+import { offlineQueue } from '@/src/features/offline/infrastructure/offline-queue';
 import { localDatabase } from '@/src/core/storage/database';
 import type { Message, Conversation, Document } from '@/src/core/storage/database';
 

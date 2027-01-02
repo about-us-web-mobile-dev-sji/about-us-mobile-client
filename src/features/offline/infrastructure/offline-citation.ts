@@ -1,4 +1,4 @@
-import { offlineDocument } from './offline-document';
+import { offlineDocument } from '@/src/features/offline/infrastructure/offline-document';
 import { localDatabase } from '@/src/core/storage/database';
 import type { Citation } from '@/src/core/storage/database';
 
