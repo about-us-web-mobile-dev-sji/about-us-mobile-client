@@ -23,13 +23,8 @@ import IconButton from '@/src/shared/ui/IconButton';
 import Pressable from '@/src/shared/ui/InteractivePressable';
 import RenameDialog from '@/src/shared/ui/RenameDialog';
 import { Colors } from '@/src/core/theme/colors';
-import {
-  deleteChatConversation,
-  listChatConversations,
-  renameChatConversation,
-  setChatConversationPinned,
-  type ChatConversationSummary,
-} from '@/src/features/chat/infrastructure/chat.api';
+import type { ChatConversationSummary } from '@/src/features/chat/domain/chat.models';
+import { useConversationList } from '@/src/features/chat/application/use-conversation-list';
 
 type Props = {
   visible: boolean;
@@ -51,11 +46,16 @@ export default function DrawerMenu({ visible, onClose, activeConversationId }: P
   const { width } = useWindowDimensions();
   const drawerWidth = Math.min(width * 0.84, 340);
   const [modalMounted, setModalMounted] = useState(false);
-  const [conversations, setConversations] = useState<ChatConversationSummary[]>([]);
-  const [historyLoaded, setHistoryLoaded] = useState(false);
-  const [historyError, setHistoryError] = useState<string | null>(null);
-  const [historyReload, setHistoryReload] = useState(0);
-  const historyLoading = visible && !historyLoaded;
+  const {
+    conversations,
+    loading: historyLoading,
+    error: historyError,
+    reload: reloadHistory,
+    reset: resetHistory,
+    remove: removeConversation,
+    togglePin: togglePinned,
+    rename: renameConversation,
+  } = useConversationList(visible);
   const modalMountedRef = useRef(false);
   const closingRef = useRef(false);
   const animationIdRef = useRef(0);
@@ -147,31 +147,6 @@ export default function DrawerMenu({ visible, onClose, activeConversationId }: P
     if (!modalMountedRef.current) translateX.setValue(-drawerWidth);
   }, [drawerWidth, translateX]);
 
-  useEffect(() => {
-    if (!visible) return;
-    let active = true;
-    listChatConversations()
-      .then((items) => {
-        if (active) {
-          setConversations(items);
-          setHistoryError(null);
-          setHistoryLoaded(true);
-        }
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          setHistoryError(
-            cause instanceof Error ? cause.message : "Impossible de charger l'historique.",
-          );
-          setHistoryLoaded(true);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [historyReload, visible]);
-
   const requestClose = () => {
     // Back/overlay: close pop-up or rename sheet first, then the sidebar.
     if (renameTarget) {
@@ -184,8 +159,7 @@ export default function DrawerMenu({ visible, onClose, activeConversationId }: P
     }
     if (!modalMountedRef.current || closingRef.current) return;
     pendingNavigationRef.current = null;
-    setHistoryLoaded(false);
-    setHistoryError(null);
+    resetHistory();
     animateClose();
     onClose();
   };
@@ -193,8 +167,7 @@ export default function DrawerMenu({ visible, onClose, activeConversationId }: P
   const go = (target: Href, replace = false) => {
     if (!modalMountedRef.current || closingRef.current) return;
     pendingNavigationRef.current = { target, replace };
-    setHistoryLoaded(false);
-    setHistoryError(null);
+    resetHistory();
     setMenuConversation(null);
     animateClose();
     onClose();
@@ -225,8 +198,7 @@ export default function DrawerMenu({ visible, onClose, activeConversationId }: P
         onPress: () => {
           void (async () => {
             try {
-              await deleteChatConversation(conversation.id);
-              setConversations((current) => current.filter((c) => c.id !== conversation.id));
+              await removeConversation(conversation.id);
               if (activeConversationId === conversation.id) {
                 go('/new-chat', true);
               }
@@ -245,20 +217,9 @@ export default function DrawerMenu({ visible, onClose, activeConversationId }: P
   };
 
   const onTogglePin = async (conversation: ChatConversationSummary) => {
-    const pinned = Boolean(conversation.pinnedAt);
     setMenuConversation(null);
     try {
-      const updated = await setChatConversationPinned(conversation.id, !pinned);
-      setConversations((current) =>
-        current
-          .map((c) => (c.id === updated.id ? { ...c, ...updated } : c))
-          .sort((a, b) => {
-            const ap = a.pinnedAt ? 1 : 0;
-            const bp = b.pinnedAt ? 1 : 0;
-            if (ap !== bp) return bp - ap;
-            return (b.updatedAt || '').localeCompare(a.updatedAt || '');
-          }),
-      );
+      await togglePinned(conversation);
     } catch (cause) {
       Alert.alert(
         'Action indisponible',
@@ -272,8 +233,7 @@ export default function DrawerMenu({ visible, onClose, activeConversationId }: P
   const saveRename = async (title: string) => {
     if (!renameTarget) return;
     try {
-      const updated = await renameChatConversation(renameTarget.id, title);
-      setConversations((current) => current.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)));
+      await renameConversation(renameTarget.id, title);
       setRenameTarget(null);
     } catch (cause) {
       Alert.alert(
@@ -375,7 +335,7 @@ export default function DrawerMenu({ visible, onClose, activeConversationId }: P
                 )}
                 {!historyLoading && historyError && (
                   <Pressable
-                    onPress={() => setHistoryReload((current) => current + 1)}
+                    onPress={reloadHistory}
                     feedback={false}
                     accessibilityRole="button"
                     style={styles.historyMessage}

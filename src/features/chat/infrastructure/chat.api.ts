@@ -1,59 +1,15 @@
 import { ApiError } from '@/src/core/api/client';
 import { authenticatedRequest } from '@/src/core/api/authenticated-request';
+import type {
+  ChatAnswer,
+  ChatConversation,
+  ChatConversationSummary,
+  ChatTurn,
+  SendChatOptions,
+} from '@/src/features/chat/domain/chat.models';
+import type { ChatRepository } from '@/src/features/chat/domain/chat.repository';
 
-export type ChatReference = {
-  resourceId: string;
-  espaceId: string;
-  version: number;
-  page: number;
-  text: string;
-  nom?: string;
-};
-
-export type ChatTurn = {
-  role: 'user' | 'model';
-  content: string;
-};
-
-export type SavedChatMessage = {
-  id: string;
-  role: 'user' | 'model';
-  content: string;
-  createdAt: string;
-  resourceId?: string;
-  resourceName?: string;
-  sources?: ChatReference[];
-};
-
-export type ChatConversationSummary = {
-  id: string;
-  title: string;
-  updatedAt: string;
-  pinnedAt?: string | null;
-};
-
-export type ChatConversation = ChatConversationSummary & {
-  createdAt: string;
-  messages: SavedChatMessage[];
-};
-
-type ChatResponse = {
-  message: { role: 'model'; content: string };
-  references?: ChatReference[];
-  title?: string;
-  conversationId: string;
-  userMessageId: string;
-  modelMessageId: string;
-};
-
-type ChatOptions = {
-  resourceId?: string;
-  resourceName?: string;
-  conversationId?: string;
-  signal?: AbortSignal;
-  generateTitle?: boolean;
-  replaceFromMessageId?: string;
-};
+type ChatOptions = SendChatOptions;
 
 function chatRequestBody(
   messages: ChatTurn[],
@@ -73,7 +29,7 @@ function chatRequestBody(
 }
 
 function postChat(messages: ChatTurn[], options: ChatOptions) {
-  return authenticatedRequest<ChatResponse>('/chat', {
+  return authenticatedRequest<ChatAnswer>('/chat', {
     method: 'POST',
     body: chatRequestBody(messages, options, options.generateTitle),
     signal: options.signal,
@@ -130,3 +86,13 @@ export function setChatConversationPinned(conversationId: string, pinned: boolea
     },
   );
 }
+
+/** Implémentation HTTP du port ChatRepository. */
+export const httpChatRepository: ChatRepository = {
+  sendChat,
+  listChatConversations,
+  getChatConversation,
+  renameChatConversation,
+  deleteChatConversation,
+  setChatConversationPinned,
+};

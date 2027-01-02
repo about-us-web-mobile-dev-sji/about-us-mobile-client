@@ -3,15 +3,9 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import BottomSheet from '@/src/shared/ui/BottomSheet';
 import SourceItem from '@/src/features/chat/presentation/components/SourceItem';
 import { Colors } from '@/src/core/theme/colors';
+import type { Source } from '@/src/features/chat/domain/chat.models';
 
-export type Source = {
-  id: string;
-  resourceId?: string;
-  name: string;
-  version: string;
-  page: number;
-  excerpt: string;
-};
+export type { Source };
 
 type Props = {
   visible: boolean;

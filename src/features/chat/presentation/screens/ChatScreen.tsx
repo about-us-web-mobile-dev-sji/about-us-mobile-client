@@ -29,62 +29,14 @@ import MessageActions from '@/src/features/chat/presentation/components/MessageA
 import ReferenceSheet from '@/src/features/chat/presentation/components/ReferenceSheet';
 import RenameDialog from '@/src/shared/ui/RenameDialog';
 import SourcesPill from '@/src/features/chat/presentation/components/SourcesPill';
-import SourcesSheet, { type Source } from '@/src/features/chat/presentation/components/SourcesSheet';
+import SourcesSheet from '@/src/features/chat/presentation/components/SourcesSheet';
 import UserMessage from '@/src/features/chat/presentation/components/UserMessage';
 import { Colors } from '@/src/core/theme/colors';
-import {
-  deleteChatConversation,
-  getChatConversation,
-  listChatConversations,
-  renameChatConversation,
-  sendChat,
-  setChatConversationPinned,
-  type ChatTurn,
-  type SavedChatMessage,
-} from '@/src/features/chat/infrastructure/chat.api';
+import type { Source } from '@/src/features/chat/domain/chat.models';
+import { conversationShareText } from '@/src/features/chat/application/conversation-turns';
+import { useConversation } from '@/src/features/chat/application/use-conversation';
 import { formatAnswer } from '@/src/features/chat/application/format-answer';
 import { listSchoolResources, type SchoolResource } from '@/src/features/documents';
-
-type TurnPhase = 'searching' | 'done' | 'stopped' | 'error';
-
-type ConversationLoadError = {
-  conversationId: string;
-  message: string;
-};
-
-type ConversationTurn = {
-  id: string;
-  userMessageId?: string;
-  modelMessageId?: string;
-  replaceFromMessageId?: string;
-  question: string;
-  questionCreatedAt: string;
-  answer: string;
-  answerCreatedAt?: string;
-  sources: Source[];
-  phase: TurnPhase;
-  resourceId?: string;
-  resourceName?: string;
-  error?: string;
-};
-
-function createTurn(
-  question: string,
-  resourceId?: string,
-  resourceName?: string,
-): ConversationTurn {
-  const now = new Date().toISOString();
-  return {
-    id: `${Date.now()}-${Math.random()}`,
-    question,
-    questionCreatedAt: now,
-    answer: '',
-    sources: [],
-    phase: 'searching',
-    resourceId,
-    resourceName,
-  };
-}
 
 function formatMessageDate(value?: string) {
   if (!value) return '';
@@ -96,41 +48,6 @@ function formatMessageDate(value?: string) {
   const hours = String(date.getHours()).padStart(2, '0');
   const minutes = String(date.getMinutes()).padStart(2, '0');
   return `${day} ${month} ${year}, ${hours}:${minutes}`;
-}
-
-function restoreTurns(messages: SavedChatMessage[]): ConversationTurn[] {
-  const turns: ConversationTurn[] = [];
-  for (const message of messages) {
-    if (message.role === 'user') {
-      turns.push({
-        id: message.id,
-        userMessageId: message.id,
-        question: message.content,
-        questionCreatedAt: message.createdAt,
-        answer: '',
-        sources: [],
-        phase: 'done',
-        resourceId: message.resourceId,
-        resourceName: message.resourceName,
-      });
-      continue;
-    }
-
-    const turn = turns[turns.length - 1];
-    if (!turn) continue;
-    turn.modelMessageId = message.id;
-    turn.answer = message.content;
-    turn.answerCreatedAt = message.createdAt;
-    turn.sources = (message.sources ?? []).map((reference) => ({
-      id: `${reference.resourceId}-${reference.version}-${reference.page}`,
-      resourceId: reference.resourceId,
-      name: reference.nom ?? 'Document',
-      version: `v${reference.version}`,
-      page: reference.page,
-      excerpt: reference.text,
-    }));
-  }
-  return turns;
 }
 
 export default function ChatScreen() {
@@ -152,18 +69,32 @@ export default function ChatScreen() {
   const initialDocumentName = typeof documentName === 'string' ? documentName : undefined;
   const initialConversationId =
     typeof conversationIdParam === 'string' ? conversationIdParam : undefined;
-  const [turns, setTurns] = useState<ConversationTurn[]>(() =>
-    initialQuestion && !initialConversationId
-      ? [createTurn(initialQuestion, initialDocumentId, initialDocumentName)]
-      : [],
-  );
-  const [conversationId, setConversationId] = useState(initialConversationId);
-  const [conversationTitle, setConversationTitle] = useState('');
-  const [loadedConversationId, setLoadedConversationId] = useState<string>();
-  const [historyError, setHistoryError] = useState<ConversationLoadError | null>(null);
-  const [historyLoadAttempt, setHistoryLoadAttempt] = useState(0);
+  const {
+    turns,
+    activeTurn,
+    activeConversationId,
+    conversationTitle,
+    pinned,
+    historyLoading,
+    historyError: currentHistoryError,
+    retryHistory,
+    ask,
+    stop,
+    retryTurn,
+    regenerateTurn,
+    canEditTurn,
+    editTurn,
+    refreshSummary,
+    togglePin: togglePinned,
+    rename,
+    remove,
+  } = useConversation({
+    question: initialQuestion,
+    documentId: initialDocumentId,
+    documentName: initialDocumentName,
+    conversationId: initialConversationId,
+  });
   const [titleEditorVisible, setTitleEditorVisible] = useState(false);
-  const [pinned, setPinned] = useState(false);
   const [headerMenuAnchor, setHeaderMenuAnchor] = useState<ContextMenuAnchor | null>(null);
   const [sourcesTurnId, setSourcesTurnId] = useState<string | null>(null);
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -185,152 +116,8 @@ export default function ChatScreen() {
   const turnOffsets = useRef(new Map<string, number>());
   const editingRef = useRef<string | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const requestController = useRef<AbortController | null>(null);
-  const titleWasEdited = useRef(false);
-  const titleHasBeenGenerated = useRef(false);
-  const activeConversationId = initialConversationId ?? conversationId;
-  const currentHistoryError =
-    historyError && historyError.conversationId === initialConversationId
-      ? historyError.message
-      : null;
-  const historyLoading = Boolean(
-    initialConversationId &&
-      loadedConversationId !== initialConversationId &&
-      !currentHistoryError,
-  );
-  const activeTurn = turns[turns.length - 1];
   const selectedSources =
     turns.find((turn) => turn.id === sourcesTurnId)?.sources ?? [];
-
-  useEffect(() => {
-    if (!initialConversationId) return;
-    let active = true;
-
-    getChatConversation(initialConversationId)
-      .then((conversation) => {
-        if (!active) return;
-        titleWasEdited.current = false;
-        titleHasBeenGenerated.current = true;
-        setConversationTitle(conversation.title);
-        setPinned(Boolean(conversation.pinnedAt));
-        setTurns(restoreTurns(conversation.messages));
-        setLoadedConversationId(initialConversationId);
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          setHistoryError({
-            conversationId: initialConversationId,
-            message:
-              cause instanceof Error
-                ? cause.message
-                : 'Impossible de charger cette conversation.',
-          });
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [historyLoadAttempt, initialConversationId]);
-
-  useEffect(() => {
-    if (
-      !activeTurn ||
-      activeTurn.phase !== 'searching' ||
-      historyLoading ||
-      currentHistoryError
-    ) {
-      return;
-    }
-
-    const controller = new AbortController();
-    requestController.current = controller;
-    const messages: ChatTurn[] = activeConversationId
-      ? [{ role: 'user', content: activeTurn.question }]
-      : turns
-          .slice(0, -1)
-          .slice(-9)
-          .flatMap((turn) =>
-            turn.answer
-              ? [
-                  { role: 'user' as const, content: turn.question },
-                  { role: 'model' as const, content: turn.answer },
-                ]
-              : [{ role: 'user' as const, content: turn.question }],
-          )
-          .concat({ role: 'user', content: activeTurn.question });
-
-    sendChat(messages, {
-      conversationId: activeConversationId,
-      resourceId: activeTurn.resourceId,
-      resourceName: activeTurn.resourceName,
-      replaceFromMessageId: activeTurn.replaceFromMessageId,
-      signal: controller.signal,
-      generateTitle:
-        turns.length === 1 &&
-        !titleWasEdited.current &&
-        !titleHasBeenGenerated.current,
-    })
-      .then((response) => {
-      setConversationId(response.conversationId);
-        if (response.title && !titleWasEdited.current) {
-          titleHasBeenGenerated.current = true;
-          setConversationTitle(response.title);
-        }
-        setTurns((current) =>
-          current.map((turn) =>
-            turn.id === activeTurn.id
-              ? {
-                  ...turn,
-                  userMessageId: response.userMessageId,
-                  modelMessageId: response.modelMessageId,
-                  replaceFromMessageId: undefined,
-                  answer: response.message.content,
-                  answerCreatedAt: new Date().toISOString(),
-                  sources: (response.references ?? []).map((reference) => ({
-                    id: `${reference.resourceId}-${reference.version}-${reference.page}`,
-                    resourceId: reference.resourceId,
-                    name: reference.nom ?? 'Document',
-                    version: `v${reference.version}`,
-                    page: reference.page,
-                    excerpt: reference.text,
-                  })),
-                  phase: 'done',
-                }
-              : turn,
-          ),
-        );
-      })
-      .catch((cause: unknown) => {
-        if (controller.signal.aborted) return;
-        setTurns((current) =>
-          current.map((turn) =>
-            turn.id === activeTurn.id
-              ? {
-                  ...turn,
-                  error:
-                    cause instanceof Error
-                      ? cause.message
-                      : 'La réponse n’a pas pu être chargée.',
-                  phase: 'error',
-                }
-              : turn,
-          ),
-        );
-      });
-
-    return () => {
-      controller.abort();
-      if (requestController.current === controller) requestController.current = null;
-    };
-  }, [
-    activeTurn,
-    activeConversationId,
-    currentHistoryError,
-    historyLoading,
-    initialConversationId,
-    turns,
-  ]);
 
   useEffect(() => {
     if (!attachVisible) return;
@@ -384,78 +171,16 @@ export default function ChatScreen() {
     setSourcesTurnId(turnId);
   };
 
-  const retryTurn = (turnId: string) => {
-    setTurns((current) =>
-      current.map((turn) =>
-        turn.id === turnId
-          ? { ...turn, phase: 'searching', error: undefined }
-          : turn,
-      ),
-    );
-  };
-
-  const regenerateTurn = (turnId: string) => {
-    requestController.current?.abort();
-    setTurns((current) => {
-      const index = current.findIndex((turn) => turn.id === turnId);
-      if (index === -1) return current;
-      const base = current[index];
-      if (!base.userMessageId) return current; // cannot safely replace without a persisted id
-      const next = current.slice(0, index);
-      next.push({
-        ...base,
-        replaceFromMessageId: base.userMessageId,
-        answer: '',
-        answerCreatedAt: undefined,
-        sources: [],
-        phase: 'searching',
-        error: undefined,
-      });
-      return next;
-    });
-  };
-
-  const canEditTurn = (turn: ConversationTurn) =>
-    turn.phase !== 'searching' &&
-    (Boolean(turn.userMessageId) || (turn.phase === 'error' && turn.id === activeTurn?.id));
-
   const submitEdit = (turnId: string, text: string) => {
-    requestController.current?.abort();
     editingRef.current = null;
     setEditingTurnId(null);
-    setTurns((current) => {
-      const index = current.findIndex((turn) => turn.id === turnId);
-      if (index === -1) return current;
-      const base = current[index];
-      return [
-        ...current.slice(0, index),
-        {
-          ...base,
-          question: text,
-          questionCreatedAt: new Date().toISOString(),
-          replaceFromMessageId: base.userMessageId,
-          answer: '',
-          answerCreatedAt: undefined,
-          sources: [],
-          phase: 'searching' as const,
-          error: undefined,
-        },
-      ];
-    });
+    editTurn(turnId, text);
   };
 
   const openHeaderMenu = (anchor: ContextMenuAnchor) => {
     Keyboard.dismiss();
     setHeaderMenuAnchor(anchor);
-    // La conversation a pu être épinglée ou renommée depuis la sidebar.
-    void listChatConversations()
-      .then((items) => {
-        const current = items.find((item) => item.id === activeConversationId);
-        if (!current) return;
-        setPinned(Boolean(current.pinnedAt));
-        setConversationTitle(current.title);
-      })
-      .catch(() => {});
+    refreshSummary();
   };
 
   const showError = (title: string, cause: unknown) => {
@@ -464,21 +189,12 @@ export default function ChatScreen() {
 
   const togglePin = () => {
     if (!activeConversationId) return;
-    void setChatConversationPinned(activeConversationId, !pinned)
-      .then((conversation) => setPinned(Boolean(conversation.pinnedAt)))
-      .catch((cause: unknown) => showError('Épinglage impossible', cause));
+    void togglePinned().catch((cause: unknown) => showError('Épinglage impossible', cause));
   };
 
   const shareConversation = () => {
-    const body = turns
-      .map((turn) =>
-        [`Moi : ${turn.question}`, turn.answer && `About-us : ${turn.answer}`]
-          .filter(Boolean)
-          .join('\n\n'),
-      )
-      .join('\n\n');
     void Share.share({
-      message: `${conversationTitle || 'Conversation About-us'}\n\n${body}`,
+      message: conversationShareText(conversationTitle, turns),
     }).catch((cause: unknown) => showError('Partage impossible', cause));
   };
 
@@ -490,11 +206,8 @@ export default function ChatScreen() {
         text: 'Supprimer',
         style: 'destructive',
         onPress: () => {
-          void deleteChatConversation(activeConversationId)
-            .then(() => {
-              requestController.current?.abort();
-              router.replace('/new-chat');
-            })
+          void remove()
+            .then(() => router.replace('/new-chat'))
             .catch((cause: unknown) => showError('Suppression impossible', cause));
         },
       },
@@ -565,11 +278,7 @@ export default function ChatScreen() {
             <View style={styles.error}>
               <Text style={styles.errorText}>{currentHistoryError}</Text>
               <Pressable
-                onPress={() => {
-                  setHistoryError(null);
-                  setLoadedConversationId(undefined);
-                  setHistoryLoadAttempt((current) => current + 1);
-                }}
+                onPress={retryHistory}
                 accessibilityRole="button"
               >
                 <Text style={styles.retry}>Réessayer</Text>
@@ -668,16 +377,7 @@ export default function ChatScreen() {
           {!historyLoading && !currentHistoryError && (
             <ChatInput
               isGenerating={activeTurn?.phase === 'searching'}
-              onStop={() => {
-                requestController.current?.abort();
-                if (activeTurn) {
-                  setTurns((current) =>
-                    current.map((turn) =>
-                      turn.id === activeTurn.id ? { ...turn, phase: 'stopped' } : turn,
-                    ),
-                  );
-                }
-              }}
+              onStop={stop}
               onAttachPress={() => {
                 setDocumentsLoading(true);
                 setDocumentsError(null);
@@ -686,10 +386,7 @@ export default function ChatScreen() {
               attachmentName={attachment?.nom ?? null}
               onRemoveAttachment={() => setAttachment(null)}
               onSend={(text) => {
-                setTurns((current) => [
-                  ...current,
-                  createTurn(text, attachment?.id, attachment?.nom),
-                ]);
+                ask(text, attachment?.id, attachment?.nom);
                 setAttachment(null);
               }}
             />
@@ -769,12 +466,8 @@ export default function ChatScreen() {
           onClose={() => setTitleEditorVisible(false)}
           onSave={(title) => {
             if (!activeConversationId) return;
-            void renameChatConversation(activeConversationId, title)
-              .then((conversation) => {
-                titleWasEdited.current = true;
-                setConversationTitle(conversation.title);
-                setTitleEditorVisible(false);
-              })
+            void rename(title)
+              .then(() => setTitleEditorVisible(false))
               .catch((cause: unknown) => showError('Renommage impossible', cause));
           }}
         />
