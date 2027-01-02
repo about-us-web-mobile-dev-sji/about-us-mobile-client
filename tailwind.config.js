@@ -86,6 +86,16 @@ module.exports = {
           DEFAULT: 'rgb(var(--accent)/<alpha-value>)',
           foreground: 'rgb(var(--accent-foreground)/<alpha-value>)',
         },
+        // Jetons de l'application, calculés depuis src/core/theme/theme-colors.ts.
+        field: 'rgb(var(--field)/<alpha-value>)',
+        tint: 'rgb(var(--tint)/<alpha-value>)',
+        subtle: 'rgb(var(--subtle)/<alpha-value>)',
+        success: 'rgb(var(--success)/<alpha-value>)',
+        highlight: 'rgb(var(--highlight)/<alpha-value>)',
+        offline: {
+          DEFAULT: 'rgb(var(--offline)/<alpha-value>)',
+          foreground: 'rgb(var(--offline-foreground)/<alpha-value>)',
+        },
       },
       fontFamily: {
         inter: ['var(--font-inter)'],
