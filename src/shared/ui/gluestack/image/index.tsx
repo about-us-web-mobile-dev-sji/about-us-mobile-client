@@ -1,6 +1,6 @@
 import React from 'react';
 import { createImage } from '@gluestack-ui/core/image/creator';
-import { Platform, Image as RNImage } from 'react-native';
+import { Platform, Image as RNImage, StyleSheet } from 'react-native';
 import { tva } from '@gluestack-ui/utils/nativewind-utils';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 
@@ -34,11 +34,11 @@ const Image = React.forwardRef<
       className={imageStyle({ size, class: className })}
       {...props}
       ref={ref}
-      style={
-        Platform.OS === 'web'
-          ? { height: 'revert-layer', width: 'revert-layer' }
-          : undefined
-      }
+      // Garde le style passé par l'appelant (le composant généré l'écrasait).
+      style={StyleSheet.flatten([
+        Platform.OS === 'web' ? { height: 'revert-layer', width: 'revert-layer' } : undefined,
+        props.style,
+      ])}
     />
   );
 });

@@ -12,7 +12,8 @@ export default function AppLogo({ width = 64, style }: Props) {
     <Box style={[{ width, height: width / RATIO }, style]}>
       <Image
         source={require('@/assets/images/logo.png')}
-        size="full"
+        size="none"
+        style={{ width, height: width / RATIO }}
         resizeMode="contain"
         alt="Logo About-us"
       />
