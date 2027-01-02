@@ -1,45 +1,43 @@
 import { vars } from 'nativewind';
 
-// Raw color values - update these and they sync everywhere
+import { THEME_COLORS, type ThemeColors } from '@/src/core/theme/theme-colors';
+
+/** « #145EA8 » → « 20 94 168 », le format des variables CSS de gluestack. */
+function rgb(hex: string): string {
+  const value = hex.replace('#', '');
+  return [0, 2, 4].map((start) => parseInt(value.slice(start, start + 2), 16)).join(' ');
+}
+
+/**
+ * Variables de gluestack tirées de la palette de l'application (core/theme) :
+ * les composants gluestack gardent l'apparence actuelle, en clair comme en sombre.
+ */
+function gluestackVariables(palette: ThemeColors, onPrimary: string) {
+  return {
+    '--primary': rgb(palette.primary),
+    '--primary-foreground': rgb(onPrimary),
+    '--card': rgb(palette.surface),
+    '--secondary': rgb(palette.background),
+    '--secondary-foreground': rgb(palette.text),
+    '--background': rgb(palette.background),
+    '--popover': rgb(palette.surface),
+    '--popover-foreground': rgb(palette.text),
+    '--muted': rgb(palette.background),
+    '--muted-foreground': rgb(palette.textMuted),
+    '--destructive': rgb(palette.danger),
+    '--foreground': rgb(palette.text),
+    '--border': rgb(palette.border),
+    '--input': rgb(palette.border),
+    '--ring': rgb(palette.primary),
+    '--accent': rgb(palette.surface),
+    '--accent-foreground': rgb(palette.text),
+  };
+}
+
+// Raw color values, derived from THEME_COLORS: change the palette there.
 export const colors = {
-  light: {
-    '--primary': '23 23 23',
-    '--primary-foreground': '250 250 250',
-    '--card': '255 255 255',
-    '--secondary': '245 245 245',
-    '--secondary-foreground': '23 23 23',
-    '--background': '255 255 255',
-    '--popover': '255 255 255',
-    '--popover-foreground': '10 10 10',
-    '--muted': '245 245 245',
-    '--muted-foreground': '115 115 115',
-    '--destructive': '231 0 11',
-    '--foreground': '10 10 10',
-    '--border': '229 229 229',
-    '--input': '229 229 229',
-    '--ring': '212 212 212',
-    '--accent': '247 247 247',
-    '--accent-foreground': '52 52 52',
-  },
-  dark: {
-    '--primary-foreground': '23 23 23',
-    '--primary': '255 245 245',
-    '--card': '23 23 23',
-    '--secondary': '38 38 38',
-    '--secondary-foreground': '250 250 250',
-    '--background': '10 10 10',
-    '--popover': '23 23 23',
-    '--popover-foreground': '250 250 250',
-    '--muted': '38 38 38',
-    '--muted-foreground': '161 161 161',
-    '--destructive': '255 100 103',
-    '--foreground': '250 250 250',
-    '--border': '46 46 46',
-    '--input': '46 46 46',
-    '--accent': '38 38 38',
-    '--accent-foreground': '250 250 250',
-    '--ring': '115 115 115',
-  },
+  light: gluestackVariables(THEME_COLORS.light, '#FFFFFF'),
+  dark: gluestackVariables(THEME_COLORS.dark, THEME_COLORS.dark.background),
 };
 
 // Config for nativewind vars() - used by provider
