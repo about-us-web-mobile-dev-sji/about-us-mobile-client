@@ -1,6 +1,6 @@
-import { setLegacyColors } from '@/constants/colors';
-import type { ThemeColors, ThemeMode } from '@/services/theme-colors';
-import { THEME_COLORS } from '@/services/theme-colors';
+import { setLegacyColors } from '@/src/core/theme/colors';
+import type { ThemeColors, ThemeMode } from '@/src/core/theme/theme-colors';
+import { THEME_COLORS } from '@/src/core/theme/theme-colors';
 import Storage from 'expo-sqlite/kv-store';
 import {
     createContext,
@@ -14,7 +14,7 @@ import {
 import { StyleSheet, useColorScheme } from 'react-native';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
-export type { ThemeColors, ThemeMode } from '@/services/theme-colors';
+export type { ThemeColors, ThemeMode } from '@/src/core/theme/theme-colors';
 
 type ThemeContextValue = {
   preference: ThemePreference;

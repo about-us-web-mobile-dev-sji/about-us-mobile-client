@@ -1,8 +1,8 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import BottomSheet from '@/components/BottomSheet';
+import BottomSheet from '@/src/shared/ui/BottomSheet';
 import SourceItem from '@/components/SourceItem';
-import { Colors } from '@/constants/colors';
+import { Colors } from '@/src/core/theme/colors';
 
 export type Source = {
   id: string;

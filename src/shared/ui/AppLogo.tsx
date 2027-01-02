@@ -1,4 +1,4 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { Image } from 'expo-image';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 

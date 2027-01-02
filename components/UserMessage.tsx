@@ -1,11 +1,11 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
-import Pressable from '@/components/InteractivePressable';
-import PdfIcon from '@/components/PdfIcon';
-import { Colors } from '@/constants/colors';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import PdfIcon from '@/src/shared/ui/PdfIcon';
+import { Colors } from '@/src/core/theme/colors';
 
 type Props = {
   text: string;

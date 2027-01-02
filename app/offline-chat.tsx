@@ -1,4 +1,4 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -7,8 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ChatHeader from '@/components/ChatHeader';
 import DrawerMenu from '@/components/DrawerMenu';
-import Pressable from '@/components/InteractivePressable';
-import { Colors } from '@/constants/colors';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import { Colors } from '@/src/core/theme/colors';
 
 export default function OfflineChatScreen() {
   useThemedStyles(styles);

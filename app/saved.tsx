@@ -1,12 +1,12 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import ScreenHeader from '@/components/ScreenHeader';
-import Pressable from '@/components/InteractivePressable';
-import { Colors } from '@/constants/colors';
+import ScreenHeader from '@/src/shared/ui/ScreenHeader';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import { Colors } from '@/src/core/theme/colors';
 
 export default function SavedScreen() {
   useThemedStyles(styles);

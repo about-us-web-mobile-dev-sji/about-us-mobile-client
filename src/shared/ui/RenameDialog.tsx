@@ -9,8 +9,8 @@ import {
   View,
 } from 'react-native';
 
-import Pressable from '@/components/InteractivePressable';
-import { Colors } from '@/constants/colors';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import { Colors } from '@/src/core/theme/colors';
 
 type Props = {
   initialValue: string;

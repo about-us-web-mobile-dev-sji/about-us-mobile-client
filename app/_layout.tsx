@@ -4,8 +4,8 @@ import { setBackgroundColorAsync } from 'expo-system-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useEffect } from 'react';
 
-import { LanguageProvider } from '@/services/language';
-import { ThemeProvider, useTheme } from '@/services/theme';
+import { LanguageProvider } from '@/src/core/i18n/language';
+import { ThemeProvider, useTheme } from '@/src/core/theme/theme';
 
 function RootStack() {
   const { mode, colors } = useTheme();

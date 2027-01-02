@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 
-import { Colors } from '@/constants/colors';
+import { Colors } from '@/src/core/theme/colors';
 
 export type ContextMenuAnchor = { x: number; y: number; width: number; height: number };
 

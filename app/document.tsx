@@ -1,4 +1,4 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -15,8 +15,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import DocumentActionsSheet from '@/components/DocumentActionsSheet';
 import DocumentHeader from '@/components/DocumentHeader';
 import DocumentToolbar from '@/components/DocumentToolbar';
-import Pressable from '@/components/InteractivePressable';
-import { Colors } from '@/constants/colors';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import { Colors } from '@/src/core/theme/colors';
 import { listSchoolResources } from '@/services/api/mediatheque';
 
 export default function DocumentScreen() {

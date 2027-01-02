@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 
-import { ApiError, request } from './client';
+import { ApiError, request } from '@/src/core/api/client';
 import {
   clearTokens,
   getAccessToken,
   getRefreshToken,
   saveTokens,
-} from './session-store';
+} from '@/src/core/api/session-store';
 
 type AuthResponse = {
   accessToken: string;

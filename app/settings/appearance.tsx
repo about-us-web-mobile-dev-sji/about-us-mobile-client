@@ -2,11 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import ScreenHeader from '@/components/ScreenHeader';
-import type { Language } from '@/services/language';
-import { LANGUAGES, useLanguage } from '@/services/language';
-import type { ThemePreference } from '@/services/theme';
-import { useTheme } from '@/services/theme';
+import ScreenHeader from '@/src/shared/ui/ScreenHeader';
+import type { Language } from '@/src/core/i18n/language';
+import { LANGUAGES, useLanguage } from '@/src/core/i18n/language';
+import type { ThemePreference } from '@/src/core/theme/theme';
+import { useTheme } from '@/src/core/theme/theme';
 
 type ThemeOption = {
   value: ThemePreference;

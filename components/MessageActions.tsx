@@ -1,10 +1,10 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { Alert, Share, StyleSheet, View } from 'react-native';
 
-import IconButton from '@/components/IconButton';
-import { Colors } from '@/constants/colors';
+import IconButton from '@/src/shared/ui/IconButton';
+import { Colors } from '@/src/core/theme/colors';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 

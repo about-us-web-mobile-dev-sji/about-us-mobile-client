@@ -16,8 +16,8 @@ import {
 import type { TFunction } from 'i18next';
 import type { Resource } from 'i18next';
 
-import en from '@/locales/en.json';
-import fr from '@/locales/fr.json';
+import en from '@/src/core/i18n/locales/en.json';
+import fr from '@/src/core/i18n/locales/fr.json';
 
 export const LANGUAGES = [
   { code: 'fr', resource: fr, labelKey: 'appearance.language.fr' },

@@ -1,4 +1,4 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -12,11 +12,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import PdfIcon from '@/components/PdfIcon';
-import Pressable from '@/components/InteractivePressable';
-import IconButton from '@/components/IconButton';
-import ScreenHeader from '@/components/ScreenHeader';
-import { Colors } from '@/constants/colors';
+import PdfIcon from '@/src/shared/ui/PdfIcon';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import IconButton from '@/src/shared/ui/IconButton';
+import ScreenHeader from '@/src/shared/ui/ScreenHeader';
+import { Colors } from '@/src/core/theme/colors';
 import { listSchoolResources, type SchoolResource } from '@/services/api/mediatheque';
 
 export default function SearchScreen() {

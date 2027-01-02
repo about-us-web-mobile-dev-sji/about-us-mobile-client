@@ -1,4 +1,4 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -13,9 +13,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import PaginationDots from '@/components/PaginationDots';
-import Pressable from '@/components/InteractivePressable';
-import { Colors } from '@/constants/colors';
+import PaginationDots from '@/src/shared/ui/PaginationDots';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import { Colors } from '@/src/core/theme/colors';
 
 type Slide = {
   id: string;

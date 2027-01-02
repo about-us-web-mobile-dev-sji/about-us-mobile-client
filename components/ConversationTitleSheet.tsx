@@ -1,8 +1,8 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
-import BottomSheet from '@/components/BottomSheet';
-import Pressable from '@/components/InteractivePressable';
-import { Colors } from '@/constants/colors';
+import BottomSheet from '@/src/shared/ui/BottomSheet';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import { Colors } from '@/src/core/theme/colors';
 
 type Props = {
   visible: boolean;

@@ -1,4 +1,4 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -10,13 +10,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import AppLogo from '@/components/AppLogo';
+import AppLogo from '@/src/shared/ui/AppLogo';
 import AttachDocumentSheet from '@/components/AttachDocumentSheet';
 import ChatHeader from '@/components/ChatHeader';
 import ChatInput from '@/components/ChatInput';
 import DrawerMenu from '@/components/DrawerMenu';
 import SuggestionChip from '@/components/SuggestionChip';
-import { Colors } from '@/constants/colors';
+import { Colors } from '@/src/core/theme/colors';
 import { listSchoolResources, type SchoolResource } from '@/services/api/mediatheque';
 
 const SUGGESTIONS = ['Conditions de passage en ING5', 'Résumer le règlement'];

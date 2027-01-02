@@ -1,9 +1,9 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import IconButton from '@/components/IconButton';
-import { Colors } from '@/constants/colors';
+import IconButton from '@/src/shared/ui/IconButton';
+import { Colors } from '@/src/core/theme/colors';
 
 type Props = {
   label: string;

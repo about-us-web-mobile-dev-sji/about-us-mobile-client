@@ -1,6 +1,6 @@
 import { offlineQueue } from './offline-queue';
-import { localDatabase } from './database';
-import type { Message, Conversation, Document } from './database';
+import { localDatabase } from '@/src/core/storage/database';
+import type { Message, Conversation, Document } from '@/src/core/storage/database';
 
 export type SyncStatus = 'idle' | 'syncing' | 'error';
 

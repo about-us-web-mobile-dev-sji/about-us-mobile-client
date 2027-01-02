@@ -1,14 +1,14 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { GoogleAuth } from 'react-native-google-auth';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import AppLogo from '@/components/AppLogo';
+import AppLogo from '@/src/shared/ui/AppLogo';
 import GoogleButton from '@/components/GoogleButton';
-import { Colors } from '@/constants/colors';
-import { signInWithGoogle } from '@/services/api/auth';
+import { Colors } from '@/src/core/theme/colors';
+import { signInWithGoogle } from '@/src/core/api/authenticated-request';
 
 export default function LoginScreen() {
   useThemedStyles(styles);

@@ -1,9 +1,9 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
-import Pressable from '@/components/InteractivePressable';
-import { Colors } from '@/constants/colors';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import { Colors } from '@/src/core/theme/colors';
 
 type Props = {
   label: string;

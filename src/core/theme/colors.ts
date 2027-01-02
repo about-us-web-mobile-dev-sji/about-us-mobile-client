@@ -1,5 +1,5 @@
-import { THEME_COLORS } from '@/services/theme-colors';
-import type { ThemeColors } from '@/services/theme-colors';
+import { THEME_COLORS } from '@/src/core/theme/theme-colors';
+import type { ThemeColors } from '@/src/core/theme/theme-colors';
 
 type LegacyColorKey =
   | 'background'

@@ -1,8 +1,8 @@
-import { useTheme } from '@/services/theme';
+import { useTheme } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 
-import Pressable from '@/components/InteractivePressable';
+import Pressable from '@/src/shared/ui/InteractivePressable';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 

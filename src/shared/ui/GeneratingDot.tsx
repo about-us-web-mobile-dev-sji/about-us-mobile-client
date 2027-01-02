@@ -1,4 +1,4 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
@@ -9,7 +9,7 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated';
 
-import { Colors } from '@/constants/colors';
+import { Colors } from '@/src/core/theme/colors';
 
 export default function GeneratingDot() {
   useThemedStyles(styles);

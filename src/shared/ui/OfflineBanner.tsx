@@ -1,7 +1,7 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors } from '@/constants/colors';
+import { Colors } from '@/src/core/theme/colors';
 
 type Props = { message: string };
 

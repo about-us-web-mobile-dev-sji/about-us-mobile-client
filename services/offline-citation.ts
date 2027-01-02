@@ -1,6 +1,6 @@
 import { offlineDocument } from './offline-document';
-import { localDatabase } from './database';
-import type { Citation } from './database';
+import { localDatabase } from '@/src/core/storage/database';
+import type { Citation } from '@/src/core/storage/database';
 
 export type CitationWithDocument = Citation & {
   localPath?: string;

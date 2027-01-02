@@ -1,4 +1,4 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -22,16 +22,16 @@ import AnswerMessage from '@/components/AnswerMessage';
 import AttachDocumentSheet from '@/components/AttachDocumentSheet';
 import ChatHeader from '@/components/ChatHeader';
 import ChatInput from '@/components/ChatInput';
-import ContextMenu, { type ContextMenuAnchor } from '@/components/ContextMenu';
+import ContextMenu, { type ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
 import DrawerMenu from '@/components/DrawerMenu';
-import Pressable from '@/components/InteractivePressable';
+import Pressable from '@/src/shared/ui/InteractivePressable';
 import MessageActions from '@/components/MessageActions';
 import ReferenceSheet from '@/components/ReferenceSheet';
-import RenameDialog from '@/components/RenameDialog';
+import RenameDialog from '@/src/shared/ui/RenameDialog';
 import SourcesPill from '@/components/SourcesPill';
 import SourcesSheet, { type Source } from '@/components/SourcesSheet';
 import UserMessage from '@/components/UserMessage';
-import { Colors } from '@/constants/colors';
+import { Colors } from '@/src/core/theme/colors';
 import {
   deleteChatConversation,
   getChatConversation,

@@ -1,5 +1,5 @@
-import { localDatabase } from './database';
-import type { Message } from './database';
+import { localDatabase } from '@/src/core/storage/database';
+import type { Message } from '@/src/core/storage/database';
 
 export type QueuedMessage = {
   id: string;

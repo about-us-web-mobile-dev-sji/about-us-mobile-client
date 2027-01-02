@@ -1,8 +1,8 @@
-import { useTheme } from '@/services/theme';
+import { useTheme } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import IconButton from '@/components/IconButton';
+import IconButton from '@/src/shared/ui/IconButton';
 
 type Props = {
   title: string;

@@ -1,4 +1,4 @@
-import { useTheme } from '@/services/theme';
+import { useTheme } from '@/src/core/theme/theme';
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 

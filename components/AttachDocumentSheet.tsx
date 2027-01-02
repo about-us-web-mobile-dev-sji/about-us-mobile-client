@@ -1,4 +1,4 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import {
   ActivityIndicator,
   ScrollView,
@@ -8,10 +8,10 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import BottomSheet from '@/components/BottomSheet';
-import Pressable from '@/components/InteractivePressable';
-import PdfIcon from '@/components/PdfIcon';
-import { Colors } from '@/constants/colors';
+import BottomSheet from '@/src/shared/ui/BottomSheet';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import PdfIcon from '@/src/shared/ui/PdfIcon';
+import { Colors } from '@/src/core/theme/colors';
 import type { SchoolResource } from '@/services/api/mediatheque';
 
 type Props = {

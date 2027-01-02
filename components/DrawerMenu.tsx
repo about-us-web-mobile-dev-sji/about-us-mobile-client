@@ -1,5 +1,5 @@
 ﻿import { Ionicons } from '@expo/vector-icons';
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import * as Haptics from 'expo-haptics';
 import { useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -17,12 +17,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import AppLogo from '@/components/AppLogo';
-import ContextMenu, { type ContextMenuAnchor } from '@/components/ContextMenu';
-import IconButton from '@/components/IconButton';
-import Pressable from '@/components/InteractivePressable';
-import RenameDialog from '@/components/RenameDialog';
-import { Colors } from '@/constants/colors';
+import AppLogo from '@/src/shared/ui/AppLogo';
+import ContextMenu, { type ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
+import IconButton from '@/src/shared/ui/IconButton';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import RenameDialog from '@/src/shared/ui/RenameDialog';
+import { Colors } from '@/src/core/theme/colors';
 import {
   deleteChatConversation,
   listChatConversations,

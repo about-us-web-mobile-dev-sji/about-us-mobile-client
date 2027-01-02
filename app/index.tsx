@@ -1,12 +1,12 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import AppLogo from '@/components/AppLogo';
-import { Colors } from '@/constants/colors';
-import { getRefreshToken } from '@/services/api/session-store';
+import AppLogo from '@/src/shared/ui/AppLogo';
+import { Colors } from '@/src/core/theme/colors';
+import { getRefreshToken } from '@/src/core/api/session-store';
 
 const SPLASH_DURATION_MS = 1000;
 

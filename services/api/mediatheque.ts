@@ -1,5 +1,5 @@
-import { ApiError } from './client';
-import { authenticatedRequest } from './auth';
+import { ApiError } from '@/src/core/api/client';
+import { authenticatedRequest } from '@/src/core/api/authenticated-request';
 
 export type SchoolResource = {
   id: string;

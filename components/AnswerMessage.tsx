@@ -1,9 +1,9 @@
-import { useThemedStyles } from '@/services/theme';
+import { useThemedStyles } from '@/src/core/theme/theme';
 import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 
 import CitationChip from '@/components/CitationChip';
-import Pressable from '@/components/InteractivePressable';
-import { Colors } from '@/constants/colors';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import { Colors } from '@/src/core/theme/colors';
 import type { AnswerBlock, AnswerPart } from '@/services/chat/format-answer';
 
 type Props = {

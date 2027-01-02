@@ -1,5 +1,5 @@
-import { localDatabase } from './database';
-import type { Message, Document, Conversation } from './database';
+import { localDatabase } from '@/src/core/storage/database';
+import type { Message, Document, Conversation } from '@/src/core/storage/database';
 
 export type SearchResult = {
   type: 'message' | 'document' | 'conversation';

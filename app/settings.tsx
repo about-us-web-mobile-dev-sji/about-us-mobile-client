@@ -11,22 +11,22 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import BottomSheet from '@/components/BottomSheet';
+import BottomSheet from '@/src/shared/ui/BottomSheet';
 import ProfileCard from '@/components/ProfileCard';
-import Pressable from '@/components/InteractivePressable';
-import ScreenHeader from '@/components/ScreenHeader';
+import Pressable from '@/src/shared/ui/InteractivePressable';
+import ScreenHeader from '@/src/shared/ui/ScreenHeader';
 import SettingsRow from '@/components/SettingsRow';
 import SettingsSection from '@/components/SettingsSection';
-import { Colors } from '@/constants/colors';
-import { getCurrentUser, signOut } from '@/services/api/auth';
+import { Colors } from '@/src/core/theme/colors';
+import { getCurrentUser, signOut } from '@/src/core/api/authenticated-request';
 import {
   DEFAULT_PREFERENCES,
   getPreferences,
   savePreferences,
   type AppPreferences,
 } from '@/services/preferences';
-import { useLanguage } from '@/services/language';
-import { useTheme } from '@/services/theme';
+import { useLanguage } from '@/src/core/i18n/language';
+import { useTheme } from '@/src/core/theme/theme';
 
 type UserProfile = Awaited<ReturnType<typeof getCurrentUser>>['user'];
 // Appearance and language are handled by ThemeProvider / LanguageProvider (/settings/appearance).
