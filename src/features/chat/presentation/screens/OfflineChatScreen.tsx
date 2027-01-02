@@ -1,7 +1,6 @@
 import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,17 +8,18 @@ import ChatHeader from '@/src/features/chat/presentation/components/ChatHeader';
 import DrawerMenu from '@/src/features/chat/presentation/components/DrawerMenu';
 import Pressable from '@/src/shared/ui/InteractivePressable';
 import { Colors } from '@/src/core/theme/colors';
+import { useDrawerVisibility } from '@/src/features/chat/presentation/hooks/use-drawer-visibility';
 
 export default function OfflineChatScreen() {
   useThemedStyles(styles);
   const router = useRouter();
-  const [drawerVisible, setDrawerVisible] = useState(false);
+  const drawer = useDrawerVisibility();
 
   return (
     <SafeAreaView style={styles.container}>
       <ChatHeader
         title="Mode hors ligne"
-        onMenuPress={() => setDrawerVisible(true)}
+        onMenuPress={drawer.open}
         onNewChatPress={() => router.replace('/new-chat')}
       />
 
@@ -40,7 +40,7 @@ export default function OfflineChatScreen() {
         </Pressable>
       </View>
 
-      <DrawerMenu visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
+      <DrawerMenu visible={drawer.visible} onClose={drawer.close} />
     </SafeAreaView>
   );
 }

@@ -1,6 +1,4 @@
 import { useThemedStyles } from '@/src/core/theme/theme';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -17,33 +15,16 @@ import ChatInput from '@/src/features/chat/presentation/components/ChatInput';
 import DrawerMenu from '@/src/features/chat/presentation/components/DrawerMenu';
 import SuggestionChip from '@/src/features/chat/presentation/components/SuggestionChip';
 import { Colors } from '@/src/core/theme/colors';
-import { useDocumentPicker, type SchoolResource } from '@/src/features/documents';
-
-const SUGGESTIONS = ['Conditions de passage en ING5', 'Résumer le règlement'];
+import { useNewChatViewModel } from '@/src/features/chat/presentation/view-models/use-new-chat.view-model';
 
 export default function NewChatScreen() {
   useThemedStyles(styles);
-  const router = useRouter();
-  const [drawerVisible, setDrawerVisible] = useState(false);
-  const [attachment, setAttachment] = useState<SchoolResource | null>(null);
-  const documentPicker = useDocumentPicker();
-
-  const openChat = (question: string) => {
-    router.push({
-      pathname: '/chat',
-      params: {
-        question,
-        document: attachment?.id ?? '',
-        documentName: attachment?.nom ?? '',
-      },
-    });
-    setAttachment(null);
-  };
+  const { drawer, composer, suggestions, askSuggestion } = useNewChatViewModel();
 
   return (
     <SafeAreaView style={styles.container}>
 
-      <ChatHeader onMenuPress={() => setDrawerVisible(true)} />
+      <ChatHeader onMenuPress={drawer.open} />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -55,21 +36,21 @@ export default function NewChatScreen() {
         </View>
 
         <View style={styles.chips}>
-          {SUGGESTIONS.map((label) => (
+          {suggestions.map((label) => (
             <SuggestionChip
               key={label}
               label={label}
-              onPress={() => openChat(label)}
+              onPress={() => askSuggestion(label)}
             />
           ))}
         </View>
 
         <View style={styles.bottom}>
           <ChatInput
-            onSend={openChat}
-            onAttachPress={documentPicker.open}
-            attachmentName={attachment?.nom ?? null}
-            onRemoveAttachment={() => setAttachment(null)}
+            onSend={composer.send}
+            onAttachPress={composer.picker.open}
+            attachmentName={composer.attachment?.documentName ?? null}
+            onRemoveAttachment={composer.removeAttachment}
           />
           <Text style={styles.disclaimer}>
             About-us peut se tromper. Vérifiez les sources.
@@ -77,18 +58,15 @@ export default function NewChatScreen() {
         </View>
       </KeyboardAvoidingView>
 
-      <DrawerMenu visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
+      <DrawerMenu visible={drawer.visible} onClose={drawer.close} />
 
       <AttachDocumentSheet
-        visible={documentPicker.visible}
-        onClose={documentPicker.close}
-        documents={documentPicker.documents}
-        loading={documentPicker.loading}
-        error={documentPicker.error}
-        onSelect={(doc) => {
-          setAttachment(doc);
-          documentPicker.close();
-        }}
+        visible={composer.picker.visible}
+        onClose={composer.picker.close}
+        documents={composer.picker.documents}
+        loading={composer.picker.loading}
+        error={composer.picker.error}
+        onSelect={composer.selectDocument}
       />
     </SafeAreaView>
   );

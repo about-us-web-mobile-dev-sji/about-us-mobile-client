@@ -3,9 +3,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import BottomSheet from '@/src/shared/ui/BottomSheet';
 import SourceItem from '@/src/features/chat/presentation/components/SourceItem';
 import { Colors } from '@/src/core/theme/colors';
-import type { Source } from '@/src/features/chat/domain/chat.models';
-
-export type { Source };
+import type { Source } from '@/src/features/chat/domain/models/source';
+import { formatSourceLocation } from '@/src/features/chat/presentation/formatters/source.formatter';
 
 type Props = {
   visible: boolean;
@@ -23,8 +22,8 @@ export default function SourcesSheet({ visible, sources, onClose, onSelect }: Pr
             <SourceItem
               key={source.id}
               referenceNumber={index + 1}
-              name={source.name}
-              meta={`${source.version} · page ${source.page}`}
+              name={source.documentName}
+              meta={formatSourceLocation(source)}
               excerpt={source.excerpt}
               onPress={() => onSelect(source)}
             />

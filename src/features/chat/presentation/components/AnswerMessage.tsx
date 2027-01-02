@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-na
 import CitationChip from '@/src/features/chat/presentation/components/CitationChip';
 import Pressable from '@/src/shared/ui/InteractivePressable';
 import { Colors } from '@/src/core/theme/colors';
-import type { AnswerBlock, AnswerPart } from '@/src/features/chat/application/format-answer';
+import type { AnswerBlock, AnswerPart } from '@/src/features/chat/presentation/formatters/answer-blocks.formatter';
 
 type Props = {
   blocks: AnswerBlock[];

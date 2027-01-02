@@ -4,6 +4,7 @@ import { env } from '@/src/core/config/env';
 import { installAuthInterceptor } from '@/src/core/http/auth.interceptor';
 import { createHttpClient } from '@/src/core/http/http-client';
 import { createAuthModule } from '@/src/features/auth/auth.module';
+import { createChatModule } from '@/src/features/chat/chat.module';
 
 /**
  * Composition de l'application : le seul endroit qui crée les clients HTTP et
@@ -25,3 +26,5 @@ export const authModule = createAuthModule({
 });
 
 installAuthInterceptor(http, authModule.accessTokenSource);
+
+export const chatModule = createChatModule({ http });

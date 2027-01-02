@@ -5,7 +5,8 @@ import BottomSheet from '@/src/shared/ui/BottomSheet';
 import Pressable from '@/src/shared/ui/InteractivePressable';
 import PdfIcon from '@/src/shared/ui/PdfIcon';
 import { Colors } from '@/src/core/theme/colors';
-import type { Source } from '@/src/features/chat/domain/chat.models';
+import type { Source } from '@/src/features/chat/domain/models/source';
+import { formatSourceLocation } from '@/src/features/chat/presentation/formatters/source.formatter';
 
 type Props = {
   visible: boolean;
@@ -34,10 +35,10 @@ export default function ReferenceSheet({
           <PdfIcon width={32} />
           <View style={styles.info}>
             <Text style={styles.name} numberOfLines={2}>
-              {source?.name ?? 'Source de la réponse'}
+              {source?.documentName ?? 'Source de la réponse'}
             </Text>
             <Text style={styles.meta}>
-              {source ? `${source.version} · page ${source.page}` : 'Référence citée'}
+              {source ? formatSourceLocation(source) : 'Référence citée'}
             </Text>
           </View>
         </View>
@@ -49,7 +50,7 @@ export default function ReferenceSheet({
           </Text>
         </View>
 
-        {source?.resourceId ? (
+        {source?.documentId ? (
           <Pressable
             onPress={onOpenDocument}
             accessibilityRole="button"

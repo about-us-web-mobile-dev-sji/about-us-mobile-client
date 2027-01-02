@@ -1,0 +1,173 @@
+import * as Haptics from 'expo-haptics';
+import type { Href } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Platform } from 'react-native';
+
+import { chatModule } from '@/src/app.module';
+import { sortConversations, type ConversationSummary } from '@/src/features/chat/domain/models/conversation';
+import { useDrawerAnimation } from '@/src/features/chat/presentation/hooks/use-drawer-animation';
+import type { ContextMenuAnchor } from '@/src/shared/ui/ContextMenu';
+
+function alertError(title: string, error: unknown, fallback: string) {
+  Alert.alert(title, error instanceof Error ? error.message : fallback);
+}
+
+/**
+ * Menu latéral : historique rechargé à chaque ouverture, menu d'une conversation
+ * (épingler, renommer, supprimer) et navigation après fermeture.
+ */
+export function useConversationDrawerViewModel(
+  visible: boolean,
+  onClose: () => void,
+  activeConversationId?: string,
+) {
+  const animation = useDrawerAnimation(visible);
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadCount, setReloadCount] = useState(0);
+  const [menu, setMenu] = useState<{ conversation: ConversationSummary; anchor: ContextMenuAnchor } | null>(null);
+  const [renaming, setRenaming] = useState<ConversationSummary | null>(null);
+
+  useEffect(() => {
+    if (!visible) return;
+    let active = true;
+    chatModule.listConversations
+      .execute()
+      .then((items) => {
+        if (!active) return;
+        setConversations(items);
+        setError(null);
+        setLoaded(true);
+      })
+      .catch((cause: unknown) => {
+        if (!active) return;
+        setError(cause instanceof Error ? cause.message : "Impossible de charger l'historique.");
+        setLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadCount, visible]);
+
+  const reload = useCallback(() => setReloadCount((count) => count + 1), []);
+
+  const closeDrawer = useCallback(() => {
+    setLoaded(false);
+    setError(null);
+    setMenu(null);
+    onClose();
+  }, [onClose]);
+
+  /** Retour ou appui sur le fond : ferme d'abord le renommage, puis le menu, puis le panneau. */
+  const requestClose = useCallback(() => {
+    if (renaming) return setRenaming(null);
+    if (menu) return setMenu(null);
+    if (animation.isInteractive()) closeDrawer();
+  }, [animation, closeDrawer, menu, renaming]);
+
+  const go = useCallback(
+    (target: Href, replace = false) => {
+      if (!animation.isInteractive()) return;
+      animation.navigateAfterClose(target, replace);
+      closeDrawer();
+    },
+    [animation, closeDrawer],
+  );
+
+  const openConversation = useCallback(
+    (conversation: ConversationSummary) => go({ pathname: '/chat', params: { conversationId: conversation.id } }),
+    [go],
+  );
+
+  const openMenu = useCallback(async (conversation: ConversationSummary, anchor: ContextMenuAnchor) => {
+    if (Platform.OS !== 'web') await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    setMenu({ conversation, anchor });
+  }, []);
+
+  const closeMenu = useCallback(() => setMenu(null), []);
+
+  const togglePin = useCallback(() => {
+    if (!menu) return;
+    const { conversation } = menu;
+    setMenu(null);
+    void chatModule.togglePinConversation
+      .execute(conversation.id, conversation.isPinned)
+      .then((updated) =>
+        setConversations((current) =>
+          sortConversations(current.map((item) => (item.id === updated.id ? updated : item))),
+        ),
+      )
+      .catch((cause: unknown) =>
+        alertError('Action indisponible', cause, "L'épinglage dépend du backend (endpoint PATCH /chat/conversations/:id/pin)."),
+      );
+  }, [menu]);
+
+  const startRename = useCallback(() => {
+    if (!menu) return;
+    setRenaming(menu.conversation);
+    setMenu(null);
+  }, [menu]);
+
+  const cancelRename = useCallback(() => setRenaming(null), []);
+
+  const rename = useCallback(
+    (title: string) => {
+      if (!renaming) return;
+      void chatModule.renameConversation
+        .execute(renaming.id, title)
+        .then((updated) => {
+          setConversations((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+          setRenaming(null);
+        })
+        .catch((cause: unknown) =>
+          alertError('Renommage impossible', cause, "Le nom de la conversation n'a pas pu être enregistré."),
+        );
+    },
+    [renaming],
+  );
+
+  const confirmDelete = useCallback(() => {
+    if (!menu) return;
+    const { conversation } = menu;
+    setMenu(null);
+    Alert.alert('Supprimer la conversation ?', 'Cette action est définitive.', [
+      { text: 'Annuler', style: 'cancel' },
+      {
+        text: 'Supprimer',
+        style: 'destructive',
+        onPress: () => {
+          void chatModule.deleteConversation
+            .execute(conversation.id)
+            .then(() => {
+              setConversations((current) => current.filter((item) => item.id !== conversation.id));
+              if (activeConversationId === conversation.id) go('/new-chat', true);
+            })
+            .catch((cause: unknown) =>
+              alertError('Suppression impossible', cause, "La conversation n'a pas pu être supprimée."),
+            );
+        },
+      },
+    ]);
+  }, [activeConversationId, go, menu]);
+
+  return {
+    animation,
+    conversations,
+    loading: visible && !loaded,
+    error,
+    reload,
+    requestClose,
+    go,
+    openConversation,
+    menu,
+    openMenu,
+    closeMenu,
+    togglePin,
+    startRename,
+    cancelRename,
+    rename,
+    renaming,
+    confirmDelete,
+  };
+}
