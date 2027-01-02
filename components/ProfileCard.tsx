@@ -18,9 +18,9 @@ export default function ProfileCard({ name, email, school }: Props) {
         contentFit="cover"
       />
       <View style={styles.info}>
-        <Text style={styles.name}>{name}</Text>
-        <Text style={styles.email}>{email}</Text>
-        <Text style={styles.school}>{school}</Text>
+        <Text style={styles.name} numberOfLines={1}>{name}</Text>
+        <Text style={styles.email} numberOfLines={1}>{email}</Text>
+        <Text style={styles.school} numberOfLines={1}>{school}</Text>
       </View>
     </View>
   );
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   avatar: { width: 44, height: 44, borderRadius: 22 },
-  info: { marginLeft: 14, flex: 1 },
+  info: { marginLeft: 12, flex: 1, minWidth: 0 },
   name: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
   email: { marginTop: 4, fontSize: 13, color: Colors.textSecondary },
   school: { marginTop: 2, fontSize: 12, color: Colors.textSecondary },

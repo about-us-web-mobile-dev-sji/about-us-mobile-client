@@ -1,58 +1,71 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
-import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, Share, StyleSheet, View } from 'react-native';
 
+import IconButton from '@/components/IconButton';
 import { Colors } from '@/constants/colors';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
-const ACTIONS: { icon: IconName; label: string; muted?: boolean }[] = [
+const ACTIONS: { icon: IconName; label: string }[] = [
   { icon: 'copy-outline', label: 'Copier' },
-  { icon: 'thumbs-up-outline', label: 'J’aime' },
-  { icon: 'thumbs-down-outline', label: 'Je n’aime pas' },
   { icon: 'share-outline', label: 'Partager' },
   { icon: 'reload-outline', label: 'Régénérer' },
-  { icon: 'ellipsis-horizontal', label: 'Plus', muted: true },
+  { icon: 'book-outline', label: 'Voir les sources' },
 ];
 
 type Props = {
   answerText?: string;
   onRegenerate?: () => void;
   onOpenSources?: () => void;
-  onSave?: () => void;
 };
 
 export default function MessageActions({
   answerText = '',
   onRegenerate,
   onOpenSources,
-  onSave,
 }: Props) {
-  const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  const handlePress = (label: string) => {
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const handlePress = async (label: string) => {
     switch (label) {
       case 'Copier':
-        Alert.alert('Copié', 'La réponse a été copiée (simulation).');
-        break;
-      case 'J’aime':
-        setFeedback((prev) => (prev === 'up' ? null : 'up'));
-        break;
-      case 'Je n’aime pas':
-        setFeedback((prev) => (prev === 'down' ? null : 'down'));
+        try {
+          const Clipboard = await import('expo-clipboard');
+          await Clipboard.setStringAsync(answerText);
+          setCopied(true);
+        } catch (error) {
+          Alert.alert(
+            'Copie indisponible',
+            error instanceof Error && error.message.includes('ExpoClipboard')
+              ? 'Recréez le build de développement pour activer la copie dans le presse-papiers.'
+              : error instanceof Error
+                ? error.message
+                : 'La réponse n’a pas pu être copiée.',
+          );
+        }
         break;
       case 'Partager':
-        Share.share({ message: answerText }).catch(() => {});
+        try {
+          await Share.share({ message: answerText });
+        } catch (error) {
+          Alert.alert(
+            'Partage impossible',
+            error instanceof Error ? error.message : 'La réponse n’a pas pu être partagée.',
+          );
+        }
         break;
       case 'Régénérer':
         onRegenerate?.();
         break;
-      case 'Plus':
-        Alert.alert('Actions de la réponse', undefined, [
-          { text: 'Enregistrer la réponse', onPress: () => onSave?.() },
-          { text: 'Voir les sources', onPress: () => onOpenSources?.() },
-          { text: 'Annuler', style: 'cancel' },
-        ]);
+      case 'Voir les sources':
+        onOpenSources?.();
         break;
     }
   };
@@ -60,24 +73,22 @@ export default function MessageActions({
   return (
     <View style={styles.row}>
       {ACTIONS.map((action) => {
-        const active =
-          (action.label === 'J’aime' && feedback === 'up') ||
-          (action.label === 'Je n’aime pas' && feedback === 'down');
-        const color = active
-          ? Colors.primary
-          : action.muted
-            ? Colors.muted
-            : Colors.textPrimary;
+        const isCopied = action.label === 'Copier' && copied;
         return (
-          <Pressable
+          <IconButton
             key={action.label}
-            onPress={() => handlePress(action.label)}
+            onPress={() => void handlePress(action.label)}
+            size={44}
             style={styles.button}
             accessibilityRole="button"
-            accessibilityLabel={action.label}
+            accessibilityLabel={isCopied ? 'Réponse copiée' : action.label}
           >
-            <Ionicons name={action.icon} size={action.muted ? 18 : 20} color={color} />
-          </Pressable>
+            <Ionicons
+              name={isCopied ? 'checkmark' : action.icon}
+              size={20}
+              color={isCopied ? Colors.primary : Colors.textPrimary}
+            />
+          </IconButton>
         );
       })}
     </View>
@@ -87,9 +98,7 @@ export default function MessageActions({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   button: {
-    width: 48,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
+    marginHorizontal: 2,
+    marginVertical: -2,
   },
 });

@@ -1,53 +1,61 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import BottomSheet from '@/components/BottomSheet';
+import Pressable from '@/components/InteractivePressable';
 import PdfIcon from '@/components/PdfIcon';
 import { Colors } from '@/constants/colors';
-import { SCHOOL_DOCUMENTS } from '@/constants/mockData';
+import type { Source } from '@/components/SourcesSheet';
 
 type Props = {
   visible: boolean;
-  citeLabel: string;
+  source: Source | null;
+  referenceNumber: number | null;
   onClose: () => void;
   onOpenDocument: () => void;
 };
 
 export default function ReferenceSheet({
   visible,
-  citeLabel,
+  source,
+  referenceNumber,
   onClose,
   onOpenDocument,
 }: Props) {
-  const cleanLabel = citeLabel.replace(/\s*\+\d+$/, '');
-  const doc =
-    SCHOOL_DOCUMENTS.find((d) => d.name.toLowerCase().includes(cleanLabel.toLowerCase())) ??
-    SCHOOL_DOCUMENTS[0];
-  const page = doc.id === '1' ? 14 : doc.id === '2' ? 8 : 2;
-
   return (
-    <BottomSheet visible={visible} title="Référence" onClose={onClose}>
+    <BottomSheet
+      visible={visible}
+      title={`Référence ${referenceNumber ?? ''}`.trim()}
+      onClose={onClose}
+    >
       <View style={styles.content}>
         <View style={styles.headerRow}>
           <PdfIcon width={32} />
           <View style={styles.info}>
-            <Text style={styles.name}>{doc.name}</Text>
+            <Text style={styles.name} numberOfLines={2}>
+              {source?.name ?? 'Source de la réponse'}
+            </Text>
             <Text style={styles.meta}>
-              {doc.version} · page {page}
+              {source ? `${source.version} · page ${source.page}` : 'Référence citée'}
             </Text>
           </View>
         </View>
 
         <View style={styles.excerptBox}>
-          <Text style={styles.excerpt}>{doc.excerpt}</Text>
+          <Text style={styles.excerptLabel}>Extrait utilisé par l’assistant</Text>
+          <Text style={styles.excerpt}>
+            {source?.excerpt || 'Aucun extrait détaillé n’a été fourni par le service.'}
+          </Text>
         </View>
 
-        <Pressable
-          onPress={onOpenDocument}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        >
-          <Text style={styles.buttonLabel}>Ouvrir le document</Text>
-        </Pressable>
+        {source?.resourceId ? (
+          <Pressable
+            onPress={onOpenDocument}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+          >
+            <Text style={styles.buttonLabel}>Ouvrir le document</Text>
+          </Pressable>
+        ) : null}
       </View>
     </BottomSheet>
   );
@@ -63,7 +71,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  info: { flex: 1, marginLeft: 14 },
+  info: { flex: 1, minWidth: 0, marginLeft: 12 },
   name: {
     fontSize: 17,
     fontWeight: '600',
@@ -75,12 +83,20 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   excerptBox: {
-    marginTop: 18,
+    marginTop: 16,
     padding: 16,
     borderRadius: 12,
     borderLeftWidth: 3,
     borderLeftColor: Colors.primary,
     backgroundColor: Colors.surface,
+  },
+  excerptLabel: {
+    marginBottom: 8,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.3,
+    textTransform: 'uppercase',
+    color: Colors.textSecondary,
   },
   excerpt: {
     fontSize: 15,

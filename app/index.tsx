@@ -1,33 +1,57 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppLogo from '@/components/AppLogo';
 import { Colors } from '@/constants/colors';
+import { getRefreshToken } from '@/services/api/session-store';
 
-const SPLASH_DURATION_MS = 2000;
+const SPLASH_DURATION_MS = 1000;
 
 export default function SplashScreen() {
   const router = useRouter();
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      router.replace('/walkthrough');
-    }, SPLASH_DURATION_MS);
-    return () => clearTimeout(timer);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const redirect = async () => {
+      const startedAt = Date.now();
+      let target: '/new-chat' | '/walkthrough' = '/walkthrough';
+
+      try {
+        const refreshToken = await getRefreshToken();
+        target = refreshToken ? '/new-chat' : '/walkthrough';
+      } catch {
+        target = '/walkthrough';
+      }
+
+      const remaining = Math.max(0, SPLASH_DURATION_MS - (Date.now() - startedAt));
+      timer = setTimeout(() => {
+        if (!cancelled) {
+          router.replace(target);
+        }
+      }, remaining);
+    };
+
+    void redirect();
+
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [router]);
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
-      <Animated.View entering={FadeIn.duration(600)} style={styles.content}>
+      <View style={styles.content}>
         <AppLogo width={64} />
         <Text style={styles.title}>About-us</Text>
         <Text style={styles.tagline}>Vos documents. Des réponses fiables.</Text>
-      </Animated.View>
+      </View>
     </SafeAreaView>
   );
 }

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -17,21 +17,49 @@ import ChatInput from '@/components/ChatInput';
 import DrawerMenu from '@/components/DrawerMenu';
 import SuggestionChip from '@/components/SuggestionChip';
 import { Colors } from '@/constants/colors';
+import { listSchoolResources, type SchoolResource } from '@/services/api/mediatheque';
 
-// Données mockées
 const SUGGESTIONS = ['Conditions de passage en ING5', 'Résumer le règlement'];
 
 export default function NewChatScreen() {
   const router = useRouter();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [attachVisible, setAttachVisible] = useState(false);
-  const [attachment, setAttachment] = useState<string | null>(null);
+  const [attachment, setAttachment] = useState<SchoolResource | null>(null);
+  const [documents, setDocuments] = useState<SchoolResource[]>([]);
+  const [documentsLoading, setDocumentsLoading] = useState(false);
+  const [documentsError, setDocumentsError] = useState<string | null>(null);
 
-  // Pas de backend : on ouvre simplement l'écran de réponse avec la question.
+  useEffect(() => {
+    if (!attachVisible) return;
+    let active = true;
+    listSchoolResources()
+      .then((resources) => {
+        if (active) setDocuments(resources);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setDocumentsError(
+            error instanceof Error ? error.message : 'Impossible de charger les documents.',
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setDocumentsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attachVisible]);
+
   const openChat = (question: string) => {
     router.push({
       pathname: '/chat',
-      params: { question, document: attachment ?? '' },
+      params: {
+        question,
+        document: attachment?.id ?? '',
+        documentName: attachment?.nom ?? '',
+      },
     });
     setAttachment(null);
   };
@@ -44,7 +72,7 @@ export default function NewChatScreen() {
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View style={styles.center}>
           <AppLogo width={62} />
@@ -64,8 +92,12 @@ export default function NewChatScreen() {
         <View style={styles.bottom}>
           <ChatInput
             onSend={openChat}
-            onAttachPress={() => setAttachVisible(true)}
-            attachmentName={attachment}
+            onAttachPress={() => {
+              setDocumentsLoading(true);
+              setDocumentsError(null);
+              setAttachVisible(true);
+            }}
+            attachmentName={attachment?.nom ?? null}
             onRemoveAttachment={() => setAttachment(null)}
           />
           <Text style={styles.disclaimer}>
@@ -79,8 +111,11 @@ export default function NewChatScreen() {
       <AttachDocumentSheet
         visible={attachVisible}
         onClose={() => setAttachVisible(false)}
+        documents={documents}
+        loading={documentsLoading}
+        error={documentsError}
         onSelect={(doc) => {
-          setAttachment(doc.name);
+          setAttachment(doc);
           setAttachVisible(false);
         }}
       />
@@ -104,14 +139,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: Colors.textPrimary,
   },
-  chips: { paddingHorizontal: 16, gap: 10 },
+  chips: { paddingHorizontal: 16, gap: 8 },
   bottom: {
     paddingHorizontal: 16,
     paddingTop: 24,
     paddingBottom: 12,
   },
   disclaimer: {
-    marginTop: 10,
+    marginTop: 8,
     fontSize: 12,
     color: Colors.textSecondary,
   },

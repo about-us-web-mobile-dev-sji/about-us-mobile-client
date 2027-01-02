@@ -1,20 +1,31 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { GoogleAuth } from 'react-native-google-auth';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppLogo from '@/components/AppLogo';
 import GoogleButton from '@/components/GoogleButton';
 import { Colors } from '@/constants/colors';
+import { signInWithGoogle } from '@/services/api/auth';
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { reason } = useLocalSearchParams<{ reason?: string }>();
   const { height } = useWindowDimensions();
+  const onLoginSuccess = useCallback(() => router.replace('/new-chat'), [router]);
+  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+  const googleConfigured =
+    Boolean(webClientId) && (Platform.OS !== 'ios' || Boolean(iosClientId));
 
-  // Pas de backend : la connexion Google est simulée.
-  const onGoogleSignIn = () => {
-    router.replace('/new-chat');
-  };
+  useEffect(() => {
+    if (typeof reason === 'string' && reason.length > 0) {
+      Alert.alert('Session expirée', reason);
+      router.setParams({ reason: undefined });
+    }
+  }, [reason, router]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -29,7 +40,30 @@ export default function LoginScreen() {
       </View>
 
       <View style={[styles.actions, { marginTop: height * 0.13 }]}>
-        <GoogleButton label="Se connecter avec Google" onPress={onGoogleSignIn} />
+        {googleConfigured && webClientId ? (
+          <GoogleLogin
+            webClientId={webClientId}
+            iosClientId={iosClientId}
+            onSuccess={onLoginSuccess}
+          />
+        ) : (
+          <>
+            <GoogleButton
+              label="Connexion Google non configurée"
+              onPress={() =>
+                Alert.alert(
+                  'Configuration requise',
+                  Platform.OS === 'ios'
+                    ? 'Renseignez EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID et EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID dans .env.'
+                    : 'Renseignez EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID dans .env.',
+                )
+              }
+            />
+            <Text style={styles.configWarning}>
+              Ajoutez l’identifiant OAuth Web dans .env. Sur iOS, ajoutez aussi l’identifiant iOS.
+            </Text>
+          </>
+        )}
         <Text style={styles.hint}>Utilisez le compte Google de votre école</Text>
       </View>
 
@@ -39,6 +73,81 @@ export default function LoginScreen() {
         {'En continuant, vous acceptez les CGU\net la politique de confidentialité.'}
       </Text>
     </SafeAreaView>
+  );
+}
+
+function GoogleLogin({
+  webClientId,
+  iosClientId,
+  onSuccess,
+}: {
+  webClientId: string;
+  iosClientId?: string;
+  onSuccess: () => void;
+}) {
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isReady, setIsReady] = useState(false);
+  const [configurationError, setConfigurationError] = useState<string>();
+
+  useEffect(() => {
+    let active = true;
+    GoogleAuth.configure({
+      webClientId,
+      ...(iosClientId ? { iosClientId } : {}),
+    })
+      .then(() => {
+        if (active) setIsReady(true);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setConfigurationError(
+            error instanceof Error ? error.message : 'Configuration Google invalide.',
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [iosClientId, webClientId]);
+
+  const onPress = async () => {
+    if (isSigningIn) return;
+    if (!isReady) {
+      Alert.alert(
+        'Connexion Google',
+        configurationError ?? 'La configuration Google n’est pas encore prête.',
+      );
+      return;
+    }
+    setIsSigningIn(true);
+    try {
+      const result = await GoogleAuth.presentSignIn();
+      if (result.type === 'cancelled') {
+        Alert.alert(
+          'Connexion Google interrompue',
+          'Google n’a pas renvoyé de jeton après le choix du compte. Si cela se reproduit, vérifiez que le client OAuth Android correspond au package de l’application et au SHA-1 du certificat de ce build, et que le client Web est dans le même projet Google Cloud.',
+        );
+        return;
+      }
+      await signInWithGoogle(result.data.idToken);
+      onSuccess();
+    } catch (error) {
+      Alert.alert(
+        'Connexion impossible',
+        error instanceof Error ? error.message : 'La connexion Google a échoué.',
+      );
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  return (
+    <GoogleButton
+      label={isSigningIn ? 'Connexion en cours…' : 'Se connecter avec Google'}
+      onPress={onPress}
+      disabled={isSigningIn}
+    />
   );
 }
 
@@ -58,12 +167,19 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: Colors.textSecondary,
   },
-  actions: { paddingHorizontal: 10 },
+  actions: { paddingHorizontal: 16 },
   hint: {
-    marginTop: 14,
+    marginTop: 12,
     fontSize: 13,
     textAlign: 'center',
     color: Colors.textSecondary,
+  },
+  configWarning: {
+    marginTop: 8,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center',
+    color: Colors.danger,
   },
   spacer: { flex: 1 },
   legal: {

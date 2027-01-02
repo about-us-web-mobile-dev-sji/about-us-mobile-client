@@ -1,54 +1,56 @@
-# Prototype Mobile 
+# About-us mobile
 
-https://www.figma.com/proto/vd1W7lQMBY23z0HM31jub8/Sans-titre?node-id=0-1&t=0sV3RveGapi0Y2RH-1
+Client Expo/React Native for the About-us API.
 
-# Welcome to your Expo app 👋
+## Run locally
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+1. Copy `.env.example` to `.env` and set the values below.
+2. Start the API from `about-us-app` (`npm run start:dev`).
+3. Run `npm install`, then `npx expo start`.
 
-## Get started
+`EAS_PROJECT_ID` is only for linking this local checkout to an EAS project.
+Set it in your ignored `.env` or `.env.local`; do not commit the value.
 
-1. Install dependencies
+`EXPO_PUBLIC_API_URL` is the API origin (the API currently has no global URL
+prefix). Use `http://10.0.2.2:3000` from the Android emulator, `http://localhost:3000`
+from the iOS simulator, or the reachable LAN/HTTPS address on a physical device.
+Set `EXPO_PUBLIC_ESPACE_ID` to a UUID the signed-in user is authorized to access;
+the media-list endpoint requires it.
 
-   ```bash
-   npm install
-   ```
+The app uses Google's native sign-in flow. Set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`
+to a **Web application** OAuth client ID; the backend's `GOOGLE_ALLOWED_AUDIENCES`
+(or `GOOGLE_CLIENT_ID`) must accept this ID as the ID token audience. On iOS, also
+set `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. These are public client identifiers, not
+client secrets.
 
-2. Start the app
+For Android, create an Android OAuth client in the same Google Cloud project using
+the app package and the SHA-1 fingerprint of the build's signing certificate.
+The Android client ID itself is registered in Google Cloud; the app uses the Web
+client ID to request an ID token. For EAS cloud builds, configure the required
+`EXPO_PUBLIC_GOOGLE_*_CLIENT_ID` values in that EAS project's environment as well
+as in local `.env`. Rebuild the development client after changing native auth
+configuration.
 
-   ```bash
-   npx expo start
-   ```
+## Interface-to-API connections
 
-In the output, you'll find options to open the app in a
+| Mobile interface | API connection |
+| --- | --- |
+| Google sign-in | `POST /auth/mobile/login/google`; the returned access/refresh tokens are stored securely on iOS/Android. |
+| Chat and regenerate | `POST /chat` sends a question and optional resource UUID; answers and retrieved references are scoped to the signed-in student's spaces. The backend persists successful turns and returns the conversation ID and title. |
+| Chat history | `GET /chat/conversations` lists the signed-in user's conversations; `GET /chat/conversations/:id` restores one; `PATCH /chat/conversations/:id` saves its edited title. |
+| Documents, search results and attach-document sheet | `GET /mediatheque?espaceId=…` (and optional `search`); tapping a resource opens its URL. |
+| Sign out | `POST /auth/mobile/logout`; local tokens are removed even if the API call fails. Authenticated requests renew an expired access token through `POST /auth/mobile/refresh`. |
+| Settings profile | `GET /auth/me`; account email and role are loaded from the active session. |
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Authenticated API calls use `Authorization: Bearer <accessToken>`. The API's
+login response includes `user`, `sessionId`, `accessToken`, `refreshToken`,
+`tokenType` and `expiresIn`; chat responds with `message`, optional
+`references`, `conversationId` and `title`.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Conversation history is private to the authenticated user. Saved answers do not
+yet have a backend endpoint, so that screen still shows an honest empty state
+instead of sample content.
+Offline downloads and push-notification controls are not implemented. Settings
+choices are stored locally on the device; they are not synchronized to the
+backend, and appearance/language/answer-style choices are not yet applied across
+the app.

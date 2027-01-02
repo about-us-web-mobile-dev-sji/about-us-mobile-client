@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import IconButton from '@/components/IconButton';
 import { Colors } from '@/constants/colors';
 
 type Props = {
@@ -19,33 +20,41 @@ export default function DocumentToolbar({
   return (
     <View style={styles.container}>
       <Ionicons name="document-text-outline" size={22} color={Colors.textPrimary} />
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label} numberOfLines={1} ellipsizeMode="tail">
+        {label}
+      </Text>
 
       <View style={styles.actions}>
-        <Pressable
+        <IconButton
           onPress={onEditPress}
-          hitSlop={8}
+          size={44}
+          style={[styles.button22, !onEditPress && styles.disabledButton]}
+          disabled={!onEditPress}
           accessibilityRole="button"
           accessibilityLabel="Modifier"
         >
           <Ionicons name="create-outline" size={22} color={Colors.textPrimary} />
-        </Pressable>
-        <Pressable
+        </IconButton>
+        <IconButton
           onPress={onDownloadPress}
-          hitSlop={8}
+          size={44}
+          style={[styles.button22, !onDownloadPress && styles.disabledButton]}
+          disabled={!onDownloadPress}
           accessibilityRole="button"
           accessibilityLabel="Télécharger"
         >
           <Ionicons name="download-outline" size={22} color={Colors.textPrimary} />
-        </Pressable>
-        <Pressable
+        </IconButton>
+        <IconButton
           onPress={onMorePress}
-          hitSlop={8}
+          size={44}
+          style={[styles.button18, !onMorePress && styles.disabledButton]}
+          disabled={!onMorePress}
           accessibilityRole="button"
           accessibilityLabel="Plus d’options"
         >
           <Ionicons name="ellipsis-horizontal" size={18} color={Colors.muted} />
-        </Pressable>
+        </IconButton>
       </View>
     </View>
   );
@@ -53,22 +62,26 @@ export default function DocumentToolbar({
 
 const styles = StyleSheet.create({
   container: {
-    height: 50,
+    height: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     backgroundColor: Colors.background,
   },
   label: {
-    marginLeft: 14,
+    flex: 1,
+    minWidth: 0,
+    marginLeft: 12,
     fontSize: 14,
     color: Colors.textSecondary,
   },
   actions: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: 26,
+    gap: 24,
   },
+  button22: { marginLeft: -12, marginRight: -10 },
+  button18: { marginLeft: -12, marginRight: -10 },
+  disabledButton: { opacity: 0.45 },
 });

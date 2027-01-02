@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import IconButton from '@/components/IconButton';
 import { Colors } from '@/constants/colors';
 
 type Props = {
@@ -11,15 +12,15 @@ type Props = {
 export default function ScreenHeader({ title, onBack }: Props) {
   return (
     <View style={styles.container}>
-      <Pressable
+      <IconButton
         onPress={onBack}
-        hitSlop={12}
+        size={44}
         style={styles.back}
         accessibilityRole="button"
         accessibilityLabel="Retour"
       >
-        <Ionicons name="chevron-back" size={28} color={Colors.textPrimary} />
-      </Pressable>
+        <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
+      </IconButton>
       <Text style={styles.title} numberOfLines={1}>
         {title}
       </Text>
@@ -29,19 +30,17 @@ export default function ScreenHeader({ title, onBack }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    height: 60,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 56,
   },
   back: {
     position: 'absolute',
-    left: 12,
-    height: 60,
-    justifyContent: 'center',
+    left: 6,
   },
   title: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '700',
     color: Colors.textPrimary,
   },
