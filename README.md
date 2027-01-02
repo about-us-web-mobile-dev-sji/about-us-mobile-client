@@ -31,6 +31,38 @@ client ID to request an ID token. For EAS cloud builds, configure the required
 as in local `.env`. Rebuild the development client after changing native auth
 configuration.
 
+## Project structure
+
+The app is organized by feature, with the same layers as the web client
+(`features/<feature>/{domain,application,infrastructure,presentation}`).
+A layer folder only exists when it has content.
+
+```
+app/                  Expo Router routes only: each file re-exports a screen
+src/core/             technical code loaded once: api (HTTP client, tokens,
+                      authenticated requests), theme, i18n (+ locales),
+                      storage (SecureStore, SQLite), device (network, share…)
+src/shared/ui/        generic components with no API calls (BottomSheet,
+                      IconButton, ScreenHeader…)
+src/features/
+  auth/               Google sign-in, sign-out, current user
+  onboarding/         splash and walkthrough screens
+  chat/               conversations, answers, sources, drawer menu
+  documents/          media library, document, search, downloads
+  settings/           settings, appearance, local preferences
+  offline/            offline queue, documents and search (not wired yet)
+```
+
+Rules:
+
+- A new screen goes in `src/features/<feature>/presentation/screens/`, then a
+  one-line route in `app/` (`export { default } from '@/src/features/...';`).
+- `infrastructure/` talks to the API or storage; `presentation/` never calls
+  `fetch` or the API client directly.
+- A feature imports `src/core`, `src/shared` and other features only through
+  their `index.ts` (for example `@/src/features/documents`).
+- `src/shared/ui` never calls the API.
+
 ## Interface-to-API connections
 
 | Mobile interface | API connection |
