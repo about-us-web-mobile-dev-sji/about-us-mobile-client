@@ -1,7 +1,6 @@
 import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,48 +8,12 @@ import PdfIcon from '@/src/shared/ui/PdfIcon';
 import Pressable from '@/src/shared/ui/InteractivePressable';
 import ScreenHeader from '@/src/shared/ui/ScreenHeader';
 import { Colors } from '@/src/core/theme/colors';
-import { listSchoolResources, type SchoolResource } from '@/src/features/documents/infrastructure/mediatheque.api';
+import { useSchoolResources } from '@/src/features/documents/application/use-school-resources';
 
 export default function DocumentsScreen() {
   useThemedStyles(styles);
   const router = useRouter();
-  const [documents, setDocuments] = useState<SchoolResource[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadDocuments = () => {
-    setLoading(true);
-    setError(null);
-    listSchoolResources()
-      .then(setDocuments)
-      .catch((cause: unknown) => {
-        setError(
-          cause instanceof Error ? cause.message : 'Impossible de charger les documents.',
-        );
-      })
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    let active = true;
-    listSchoolResources()
-      .then((resources) => {
-        if (active) setDocuments(resources);
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          setError(
-            cause instanceof Error ? cause.message : 'Impossible de charger les documents.',
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { documents, loading, error, reload: loadDocuments } = useSchoolResources();
 
   return (
     <SafeAreaView style={styles.container}>

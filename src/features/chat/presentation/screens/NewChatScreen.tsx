@@ -1,6 +1,6 @@
 import { useThemedStyles } from '@/src/core/theme/theme';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -17,7 +17,7 @@ import ChatInput from '@/src/features/chat/presentation/components/ChatInput';
 import DrawerMenu from '@/src/features/chat/presentation/components/DrawerMenu';
 import SuggestionChip from '@/src/features/chat/presentation/components/SuggestionChip';
 import { Colors } from '@/src/core/theme/colors';
-import { listSchoolResources, type SchoolResource } from '@/src/features/documents';
+import { useDocumentPicker, type SchoolResource } from '@/src/features/documents';
 
 const SUGGESTIONS = ['Conditions de passage en ING5', 'Résumer le règlement'];
 
@@ -25,33 +25,8 @@ export default function NewChatScreen() {
   useThemedStyles(styles);
   const router = useRouter();
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const [attachVisible, setAttachVisible] = useState(false);
   const [attachment, setAttachment] = useState<SchoolResource | null>(null);
-  const [documents, setDocuments] = useState<SchoolResource[]>([]);
-  const [documentsLoading, setDocumentsLoading] = useState(false);
-  const [documentsError, setDocumentsError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!attachVisible) return;
-    let active = true;
-    listSchoolResources()
-      .then((resources) => {
-        if (active) setDocuments(resources);
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          setDocumentsError(
-            error instanceof Error ? error.message : 'Impossible de charger les documents.',
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setDocumentsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [attachVisible]);
+  const documentPicker = useDocumentPicker();
 
   const openChat = (question: string) => {
     router.push({
@@ -92,11 +67,7 @@ export default function NewChatScreen() {
         <View style={styles.bottom}>
           <ChatInput
             onSend={openChat}
-            onAttachPress={() => {
-              setDocumentsLoading(true);
-              setDocumentsError(null);
-              setAttachVisible(true);
-            }}
+            onAttachPress={documentPicker.open}
             attachmentName={attachment?.nom ?? null}
             onRemoveAttachment={() => setAttachment(null)}
           />
@@ -109,14 +80,14 @@ export default function NewChatScreen() {
       <DrawerMenu visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
 
       <AttachDocumentSheet
-        visible={attachVisible}
-        onClose={() => setAttachVisible(false)}
-        documents={documents}
-        loading={documentsLoading}
-        error={documentsError}
+        visible={documentPicker.visible}
+        onClose={documentPicker.close}
+        documents={documentPicker.documents}
+        loading={documentPicker.loading}
+        error={documentPicker.error}
         onSelect={(doc) => {
           setAttachment(doc);
-          setAttachVisible(false);
+          documentPicker.close();
         }}
       />
     </SafeAreaView>

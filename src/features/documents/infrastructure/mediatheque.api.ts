@@ -1,17 +1,11 @@
 import { ApiError } from '@/src/core/api/client';
 import { authenticatedRequest } from '@/src/core/api/authenticated-request';
 import { env } from '@/src/core/config/env';
+import type {
+  DocumentsRepository,
+  SchoolResource,
+} from '@/src/features/documents/domain/school-resource';
 
-export type SchoolResource = {
-  id: string;
-  nom: string;
-  url: string;
-  taille: number;
-  typeFichier: string;
-  categorie: string;
-  createdAt: string;
-  espaceId: string;
-};
 
 export async function listSchoolResources(search?: string) {
   const espaceId = env.espaceId;
@@ -29,3 +23,6 @@ export async function listSchoolResources(search?: string) {
   }
   return result.items;
 }
+
+/** Implémentation HTTP du port DocumentsRepository. */
+export const httpDocumentsRepository: DocumentsRepository = { listSchoolResources };

@@ -1,7 +1,6 @@
 import { useThemedStyles } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -17,42 +16,12 @@ import Pressable from '@/src/shared/ui/InteractivePressable';
 import IconButton from '@/src/shared/ui/IconButton';
 import ScreenHeader from '@/src/shared/ui/ScreenHeader';
 import { Colors } from '@/src/core/theme/colors';
-import { listSchoolResources, type SchoolResource } from '@/src/features/documents/infrastructure/mediatheque.api';
+import { useResourceSearch } from '@/src/features/documents/application/use-school-resources';
 
 export default function SearchScreen() {
   useThemedStyles(styles);
   const router = useRouter();
-  const [query, setQuery] = useState('');
-  const [documents, setDocuments] = useState<SchoolResource[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [refresh, setRefresh] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    const timer = setTimeout(() => {
-      listSchoolResources(query)
-        .then((resources) => {
-          if (active) setDocuments(resources);
-        })
-        .catch((cause: unknown) => {
-          if (active) {
-            setError(
-              cause instanceof Error
-                ? cause.message
-                : 'Impossible de rechercher dans la médiathèque.',
-            );
-          }
-        })
-        .finally(() => {
-          if (active) setLoading(false);
-        });
-    }, 250);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [query, refresh]);
+  const { query, setQuery, documents, loading, error, retry } = useResourceSearch();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -64,11 +33,7 @@ export default function SearchScreen() {
           <Ionicons name="search-outline" size={20} color={Colors.textSecondary} />
           <TextInput
             value={query}
-            onChangeText={(value) => {
-              setLoading(true);
-              setError(null);
-              setQuery(value);
-            }}
+            onChangeText={setQuery}
             placeholder="Rechercher dans les documents"
             placeholderTextColor={Colors.textSecondary}
             style={styles.input}
@@ -98,11 +63,7 @@ export default function SearchScreen() {
 
         {!loading && error && (
           <Pressable
-            onPress={() => {
-              setLoading(true);
-              setError(null);
-              setRefresh((value) => value + 1);
-            }}
+            onPress={retry}
             style={styles.status}
           >
             <Text style={styles.error}>{error}</Text>

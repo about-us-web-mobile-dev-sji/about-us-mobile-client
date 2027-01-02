@@ -36,7 +36,7 @@ import type { Source } from '@/src/features/chat/domain/chat.models';
 import { conversationShareText } from '@/src/features/chat/application/conversation-turns';
 import { useConversation } from '@/src/features/chat/application/use-conversation';
 import { formatAnswer } from '@/src/features/chat/application/format-answer';
-import { listSchoolResources, type SchoolResource } from '@/src/features/documents';
+import { useDocumentPicker, type SchoolResource } from '@/src/features/documents';
 
 function formatMessageDate(value?: string) {
   if (!value) return '';
@@ -100,11 +100,8 @@ export default function ChatScreen() {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [referenceSource, setReferenceSource] = useState<Source | null>(null);
   const [referenceNumber, setReferenceNumber] = useState<number | null>(null);
-  const [attachVisible, setAttachVisible] = useState(false);
   const [attachment, setAttachment] = useState<SchoolResource | null>(null);
-  const [documents, setDocuments] = useState<SchoolResource[]>([]);
-  const [documentsLoading, setDocumentsLoading] = useState(false);
-  const [documentsError, setDocumentsError] = useState<string | null>(null);
+  const documentPicker = useDocumentPicker();
   const [messageMenu, setMessageMenu] = useState<{
     turnId: string;
     role: 'user' | 'model';
@@ -118,28 +115,6 @@ export default function ChatScreen() {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const selectedSources =
     turns.find((turn) => turn.id === sourcesTurnId)?.sources ?? [];
-
-  useEffect(() => {
-    if (!attachVisible) return;
-    let active = true;
-    listSchoolResources()
-      .then((resources) => {
-        if (active) setDocuments(resources);
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          setDocumentsError(
-            cause instanceof Error ? cause.message : 'Impossible de charger les documents.',
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setDocumentsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [attachVisible]);
 
   const scrollToBottom = () => {
     // Pendant une modification, on reste sur le message édité.
@@ -378,11 +353,7 @@ export default function ChatScreen() {
             <ChatInput
               isGenerating={activeTurn?.phase === 'searching'}
               onStop={stop}
-              onAttachPress={() => {
-                setDocumentsLoading(true);
-                setDocumentsError(null);
-                setAttachVisible(true);
-              }}
+              onAttachPress={documentPicker.open}
               attachmentName={attachment?.nom ?? null}
               onRemoveAttachment={() => setAttachment(null)}
               onSend={(text) => {
@@ -495,14 +466,14 @@ export default function ChatScreen() {
       />
 
       <AttachDocumentSheet
-        visible={attachVisible}
-        onClose={() => setAttachVisible(false)}
-        documents={documents}
-        loading={documentsLoading}
-        error={documentsError}
+        visible={documentPicker.visible}
+        onClose={documentPicker.close}
+        documents={documentPicker.documents}
+        loading={documentPicker.loading}
+        error={documentPicker.error}
         onSelect={(doc) => {
           setAttachment(doc);
-          setAttachVisible(false);
+          documentPicker.close();
         }}
       />
     </SafeAreaView>

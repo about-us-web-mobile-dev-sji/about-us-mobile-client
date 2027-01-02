@@ -1,6 +1,6 @@
 import { useThemedStyles } from '@/src/core/theme/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -17,7 +17,7 @@ import DocumentHeader from '@/src/features/documents/presentation/components/Doc
 import DocumentToolbar from '@/src/features/documents/presentation/components/DocumentToolbar';
 import Pressable from '@/src/shared/ui/InteractivePressable';
 import { Colors } from '@/src/core/theme/colors';
-import { listSchoolResources } from '@/src/features/documents/infrastructure/mediatheque.api';
+import { useResourceUrl } from '@/src/features/documents/application/use-school-resources';
 
 export default function DocumentScreen() {
   useThemedStyles(styles);
@@ -28,31 +28,9 @@ export default function DocumentScreen() {
     url?: string;
   }>();
   const [actionsVisible, setActionsVisible] = useState(false);
-  const [resourceUrl, setResourceUrl] = useState(url || '');
-  const [resourceError, setResourceError] = useState<string | null>(null);
+  const { resourceUrl, resourceError } = useResourceUrl(resourceId, url);
   const documentTitle = title || 'Document';
   const isRemoteResource = Boolean(resourceId);
-
-  useEffect(() => {
-    if (!resourceId || resourceUrl) return;
-    let active = true;
-    listSchoolResources()
-      .then((resources) => {
-        const resource = resources.find((item) => item.id === resourceId);
-        if (!resource) throw new Error('Ce document est introuvable dans la médiathèque.');
-        if (active) setResourceUrl(resource.url);
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          setResourceError(
-            cause instanceof Error ? cause.message : 'Impossible de charger ce document.',
-          );
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [resourceId, resourceUrl]);
 
   const openRemoteDocument = async () => {
     if (!resourceUrl) {
