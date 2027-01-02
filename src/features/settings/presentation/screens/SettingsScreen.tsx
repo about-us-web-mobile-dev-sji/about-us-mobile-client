@@ -18,7 +18,7 @@ import ScreenHeader from '@/src/shared/ui/ScreenHeader';
 import SettingsRow from '@/src/features/settings/presentation/components/SettingsRow';
 import SettingsSection from '@/src/features/settings/presentation/components/SettingsSection';
 import { Colors } from '@/src/core/theme/colors';
-import { getCurrentUser, signOut } from '@/src/core/api/authenticated-request';
+import { getCurrentUser, signOut } from '@/src/features/auth';
 import {
   DEFAULT_PREFERENCES,
   getPreferences,
