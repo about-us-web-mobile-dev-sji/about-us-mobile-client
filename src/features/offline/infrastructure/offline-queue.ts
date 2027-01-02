@@ -1,5 +1,5 @@
-import { localDatabase } from '@/src/core/storage/database';
-import type { Message } from '@/src/core/storage/database';
+import { localDatabase } from '@/src/features/offline/infrastructure/local-database';
+import type { Message } from '@/src/features/offline/domain/offline.models';
 
 export type QueuedMessage = {
   id: string;

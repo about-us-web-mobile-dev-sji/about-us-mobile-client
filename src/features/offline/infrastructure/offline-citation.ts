@@ -1,6 +1,6 @@
 import { offlineDocument } from '@/src/features/offline/infrastructure/offline-document';
-import { localDatabase } from '@/src/core/storage/database';
-import type { Citation } from '@/src/core/storage/database';
+import { localDatabase } from '@/src/features/offline/infrastructure/local-database';
+import type { Citation } from '@/src/features/offline/domain/offline.models';
 
 export type CitationWithDocument = Citation & {
   localPath?: string;

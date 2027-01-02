@@ -41,7 +41,7 @@ A layer folder only exists when it has content.
 app/                  Expo Router routes only: each file re-exports a screen
 src/core/             technical code loaded once: api (HTTP client, tokens,
                       authenticated requests), theme, i18n (+ locales),
-                      storage (SecureStore, SQLite), device (network, share…)
+                      storage (SecureStore), device (network, share…)
 src/shared/ui/        generic components with no API calls (BottomSheet,
                       IconButton, ScreenHeader…)
 src/features/
@@ -50,7 +50,7 @@ src/features/
   chat/               conversations, answers, sources, drawer menu
   documents/          media library, document, search, downloads
   settings/           settings, appearance, local preferences
-  offline/            offline queue, documents and search (not wired yet)
+  offline/            local SQLite base, queue, documents and search (not wired yet)
 ```
 
 Inside a feature, dependencies point toward `domain/`:

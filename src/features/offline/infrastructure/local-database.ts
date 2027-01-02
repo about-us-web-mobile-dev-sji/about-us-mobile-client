@@ -1,40 +1,13 @@
 import * as SQLite from 'expo-sqlite';
 
-export type Conversation = {
-  id: string;
-  title: string;
-  createdAt: number;
-  updatedAt: number;
-  isOffline?: boolean;
-};
+import type {
+  Citation,
+  Conversation,
+  Document,
+  Message,
+} from '@/src/features/offline/domain/offline.models';
 
-export type Message = {
-  id: string;
-  conversationId: string;
-  role: 'user' | 'assistant';
-  content: string;
-  createdAt: number;
-  status?: 'pending' | 'sent' | 'error';
-};
-
-export type Citation = {
-  id: string;
-  messageId: string;
-  documentId: string;
-  pageNumber: number;
-  title: string;
-  snippet: string;
-};
-
-export type Document = {
-  id: string;
-  title: string;
-  type: string;
-  size: number;
-  localPath?: string;
-  downloadedAt?: number;
-  createdAt: number;
-};
+export type { Citation, Conversation, Document, Message };
 
 class LocalDatabaseService {
   private db: SQLite.SQLiteDatabase | null = null;

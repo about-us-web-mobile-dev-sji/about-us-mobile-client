@@ -1,4 +1,4 @@
-import { localDatabase } from '@/src/core/storage/database';
+import { localDatabase } from '@/src/features/offline/infrastructure/local-database';
 
 export type SearchResult = {
   type: 'message' | 'document' | 'conversation';
