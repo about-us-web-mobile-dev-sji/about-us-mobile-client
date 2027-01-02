@@ -10,18 +10,22 @@ type Props = {
   onClose: () => void;
   onShare: () => void;
   onAskAbout: () => void;
+  /** Affiché seulement depuis la liste des documents. */
+  onOpen?: () => void;
+  title?: string;
 };
 
 /** Actions d'un document : partager, poser une question dessus. */
-export default function DocumentActionsSheet({ visible, onClose, onShare, onAskAbout }: Props) {
+export default function DocumentActionsSheet({ visible, onClose, onShare, onAskAbout, onOpen, title = 'Actions du document' }: Props) {
   const { colors } = useTheme();
   const actions = [
-    { icon: 'share-outline', label: 'Partager le document', onPress: onShare },
-    { icon: 'chatbubble-outline', label: 'Poser une question sur ce document', onPress: onAskAbout },
-  ] as const;
+    ...(onOpen ? [{ icon: 'document-text-outline' as const, label: 'Ouvrir', onPress: onOpen }] : []),
+    { icon: 'create-outline' as const, label: 'Poser une question sur ce document', onPress: onAskAbout },
+    { icon: 'share-outline' as const, label: 'Partager', onPress: onShare },
+  ];
 
   return (
-    <BottomSheet visible={visible} title="Actions du document" onClose={onClose}>
+    <BottomSheet visible={visible} title={title} onClose={onClose}>
       {actions.map((action) => (
         <Pressable
           key={action.label}

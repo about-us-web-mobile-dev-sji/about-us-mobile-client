@@ -10,3 +10,13 @@ export type Document = {
   createdAt: string;
   spaceId: string;
 };
+
+export type DocumentKind = 'pdf' | 'image' | 'document';
+
+/** Nature d'un document, d'après son type de fichier (« application/pdf », « PDF », « image/png »…). */
+export function documentKind(document: Pick<Document, 'fileType'>): DocumentKind {
+  const type = document.fileType.toLowerCase();
+  if (type.includes('pdf')) return 'pdf';
+  if (type.startsWith('image') || /\b(png|jpe?g|gif|webp|heic)\b/.test(type)) return 'image';
+  return 'document';
+}
