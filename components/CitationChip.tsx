@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { Colors } from '@/constants/colors';
 
@@ -9,23 +9,26 @@ type Props = {
 
 export default function CitationChip({ label, onPress }: Props) {
   return (
-    <Pressable onPress={onPress} disabled={!onPress} style={styles.chip}>
-      <Text style={styles.label}>{label}</Text>
-    </Pressable>
+    <Text
+      onPress={onPress}
+      accessibilityRole={onPress ? 'link' : undefined}
+      accessibilityLabel={`Ouvrir la référence ${label}`}
+      suppressHighlighting
+      style={[styles.chip, !onPress && styles.disabled]}
+    >
+      {` ${label} `}
+    </Text>
   );
 }
 
 const styles = StyleSheet.create({
   chip: {
-    marginLeft: 4,
-    paddingHorizontal: 9,
-    paddingVertical: 2,
-    borderRadius: 11,
-    backgroundColor: Colors.tint,
-  },
-  label: {
     fontSize: 13,
-    fontWeight: '500',
+    lineHeight: 19,
+    fontWeight: '700',
+    borderRadius: 4,
+    backgroundColor: Colors.tint,
     color: Colors.primary,
   },
+  disabled: { color: Colors.textSecondary },
 });

@@ -1,21 +1,54 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
 import BottomSheet from '@/components/BottomSheet';
+import Pressable from '@/components/InteractivePressable';
 import PdfIcon from '@/components/PdfIcon';
 import { Colors } from '@/constants/colors';
-import { SCHOOL_DOCUMENTS, type SchoolDocument } from '@/constants/mockData';
+import type { SchoolResource } from '@/services/api/mediatheque';
 
 type Props = {
   visible: boolean;
   onClose: () => void;
-  onSelect: (doc: SchoolDocument) => void;
+  documents: SchoolResource[];
+  loading: boolean;
+  error: string | null;
+  onSelect: (doc: SchoolResource) => void;
 };
 
-export default function AttachDocumentSheet({ visible, onClose, onSelect }: Props) {
+export default function AttachDocumentSheet({
+  visible,
+  onClose,
+  documents,
+  loading,
+  error,
+  onSelect,
+}: Props) {
+  const { height } = useWindowDimensions();
+
   return (
     <BottomSheet visible={visible} title="Joindre un document" onClose={onClose}>
-      <ScrollView style={styles.list} contentContainerStyle={styles.content}>
-        {SCHOOL_DOCUMENTS.map((doc) => (
+      <ScrollView
+        style={{ maxHeight: Math.min(360, height * 0.62) }}
+        contentContainerStyle={styles.content}
+      >
+        {loading && (
+          <View style={styles.status}>
+            <ActivityIndicator color={Colors.primary} />
+            <Text style={styles.statusText}>Chargement des documents…</Text>
+          </View>
+        )}
+        {error && <Text style={styles.message}>{error}</Text>}
+        {!loading && !error && documents.length === 0 && (
+          <Text style={styles.message}>Aucun document disponible.</Text>
+        )}
+        {!loading && !error && documents.map((doc) => (
           <View key={doc.id}>
             <Pressable
               onPress={() => onSelect(doc)}
@@ -25,10 +58,10 @@ export default function AttachDocumentSheet({ visible, onClose, onSelect }: Prop
               <PdfIcon width={28} />
               <View style={styles.info}>
                 <Text style={styles.name} numberOfLines={1}>
-                  {doc.name}
+                  {doc.nom}
                 </Text>
                 <Text style={styles.meta}>
-                  {doc.version} · {doc.size}
+                  {doc.typeFichier} · {formatSize(doc.taille)}
                 </Text>
               </View>
             </Pressable>
@@ -40,8 +73,13 @@ export default function AttachDocumentSheet({ visible, onClose, onSelect }: Prop
   );
 }
 
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} o`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+}
+
 const styles = StyleSheet.create({
-  list: { maxHeight: 360 },
   content: { paddingBottom: 8 },
   row: {
     height: 68,
@@ -50,7 +88,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   pressed: { backgroundColor: Colors.surface },
-  info: { flex: 1, marginLeft: 14 },
+  info: { flex: 1, minWidth: 0, marginLeft: 12 },
   name: {
     fontSize: 16,
     fontWeight: '500',
@@ -61,6 +99,20 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Colors.textSecondary,
   },
+  message: {
+    paddingHorizontal: 16,
+    paddingVertical: 18,
+    fontSize: 14,
+    color: Colors.textSecondary,
+  },
+  status: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    paddingVertical: 18,
+  },
+  statusText: { fontSize: 14, color: Colors.textSecondary },
   divider: {
     height: 1,
     backgroundColor: Colors.border,

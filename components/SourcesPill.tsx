@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import Pressable from '@/components/InteractivePressable';
 import { Colors } from '@/constants/colors';
 
 type Props = {
@@ -11,6 +12,8 @@ type Props = {
 const ICON_COLORS = ['#E5232D', '#E5232D', '#2F6FE0'];
 
 export default function SourcesPill({ count, onPress }: Props) {
+  const visibleIcons = ICON_COLORS.slice(0, Math.min(count, ICON_COLORS.length));
+
   return (
     <Pressable
       onPress={onPress}
@@ -18,7 +21,7 @@ export default function SourcesPill({ count, onPress }: Props) {
       style={({ pressed }) => [styles.pill, pressed && styles.pressed]}
     >
       <View style={styles.icons}>
-        {ICON_COLORS.map((color, i) => (
+        {visibleIcons.map((color, i) => (
           <Ionicons
             key={i}
             name="document"
@@ -29,8 +32,9 @@ export default function SourcesPill({ count, onPress }: Props) {
         ))}
       </View>
       <Text style={styles.label}>
-        {count} {count > 1 ? 'sources' : 'source'}
+        Contexte trouvé · {count} {count > 1 ? 'extraits' : 'extrait'}
       </Text>
+      <Ionicons name="chevron-down" size={16} color={Colors.textSecondary} />
     </Pressable>
   );
 }
@@ -38,18 +42,18 @@ export default function SourcesPill({ count, onPress }: Props) {
 const styles = StyleSheet.create({
   pill: {
     alignSelf: 'flex-start',
-    height: 32,
+    minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     paddingHorizontal: 12,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: Colors.sourceBorder,
     backgroundColor: Colors.background,
   },
-  pressed: { opacity: 0.6 },
+  pressed: { opacity: 0.72 },
   icons: { flexDirection: 'row', alignItems: 'center' },
   overlap: { marginLeft: -7 },
-  label: { fontSize: 13.5, color: Colors.textPrimary },
+  label: { fontSize: 14, color: Colors.textPrimary },
 });

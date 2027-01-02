@@ -1,29 +1,57 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import PdfIcon from '@/components/PdfIcon';
+import Pressable from '@/components/InteractivePressable';
+import IconButton from '@/components/IconButton';
 import ScreenHeader from '@/components/ScreenHeader';
 import { Colors } from '@/constants/colors';
-import { HISTORY_ITEMS, SCHOOL_DOCUMENTS } from '@/constants/mockData';
+import { listSchoolResources, type SchoolResource } from '@/services/api/mediatheque';
 
 export default function SearchScreen() {
   const router = useRouter();
   const [query, setQuery] = useState('');
+  const [documents, setDocuments] = useState<SchoolResource[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [refresh, setRefresh] = useState(0);
 
-  const q = query.trim().toLowerCase();
-  const conversations = HISTORY_ITEMS.filter(
-    (item) =>
-      q.length === 0 ||
-      item.title.toLowerCase().includes(q) ||
-      item.question.toLowerCase().includes(q),
-  );
-  const documents = SCHOOL_DOCUMENTS.filter(
-    (doc) => q.length > 0 && doc.name.toLowerCase().includes(q),
-  );
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      listSchoolResources(query)
+        .then((resources) => {
+          if (active) setDocuments(resources);
+        })
+        .catch((cause: unknown) => {
+          if (active) {
+            setError(
+              cause instanceof Error
+                ? cause.message
+                : 'Impossible de rechercher dans la médiathèque.',
+            );
+          }
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [query, refresh]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -36,79 +64,99 @@ export default function SearchScreen() {
           <Ionicons name="search-outline" size={20} color={Colors.textSecondary} />
           <TextInput
             value={query}
-            onChangeText={setQuery}
-            placeholder="Rechercher une conversation ou un document"
+            onChangeText={(value) => {
+              setLoading(true);
+              setError(null);
+              setQuery(value);
+            }}
+            placeholder="Rechercher dans les documents"
             placeholderTextColor={Colors.textSecondary}
             style={styles.input}
             autoFocus
+            returnKeyType="search"
           />
           {query.length > 0 && (
-            <Pressable
+            <IconButton
               onPress={() => setQuery('')}
-              hitSlop={10}
-              accessibilityLabel="Effacer"
+              size={44}
+              style={styles.clearButton}
+              accessibilityRole="button"
+              accessibilityLabel="Effacer la recherche"
             >
               <Ionicons name="close-circle" size={18} color={Colors.textSecondary} />
-            </Pressable>
+            </IconButton>
           )}
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.sectionTitle}>Conversations</Text>
-        {conversations.map((item) => (
+        <Text style={styles.sectionTitle}>
+          {query.trim() ? 'Résultats dans la médiathèque' : 'Documents de votre école'}
+        </Text>
+
+        {loading && <ActivityIndicator style={styles.status} color={Colors.primary} />}
+
+        {!loading && error && (
           <Pressable
-            key={item.id}
-            onPress={() =>
-              router.push({ pathname: '/chat', params: { question: item.question } })
-            }
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            onPress={() => {
+              setLoading(true);
+              setError(null);
+              setRefresh((value) => value + 1);
+            }}
+            style={styles.status}
           >
-            <Ionicons name="chatbubble-outline" size={20} color={Colors.textSecondary} />
-            <View style={styles.rowText}>
-              <Text style={styles.rowTitle} numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text style={styles.rowMeta} numberOfLines={1}>
-                {item.question}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={Colors.muted} />
+            <Text style={styles.error}>{error}</Text>
+            <Text style={styles.retry}>Réessayer</Text>
           </Pressable>
-        ))}
-
-        {documents.length > 0 && (
-          <>
-            <Text style={styles.sectionTitle}>Documents</Text>
-            {documents.map((doc) => (
-              <Pressable
-                key={doc.id}
-                onPress={() => router.push('/document')}
-                accessibilityRole="button"
-                style={({ pressed }) => [styles.docRow, pressed && styles.pressed]}
-              >
-                <PdfIcon width={28} />
-                <View style={styles.rowText}>
-                  <Text style={styles.rowTitle} numberOfLines={1}>
-                    {doc.name}
-                  </Text>
-                  <Text style={styles.rowMeta}>
-                    {doc.version} · {doc.size}
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={20} color={Colors.muted} />
-              </Pressable>
-            ))}
-          </>
         )}
 
-        {q.length > 0 && conversations.length === 0 && documents.length === 0 && (
-          <Text style={styles.empty}>Aucun résultat pour « {query.trim()} »</Text>
+        {!loading && !error && documents.length === 0 && (
+          <Text style={styles.empty}>
+            {query.trim()
+              ? `Aucun document ne correspond à « ${query.trim()} ».`
+              : 'Aucun document n’est disponible dans cette médiathèque.'}
+          </Text>
         )}
+
+        {!loading &&
+          !error &&
+          documents.map((doc) => (
+            <Pressable
+              key={doc.id}
+              onPress={() =>
+                router.push({
+                  pathname: '/document',
+                  params: { resourceId: doc.id, title: doc.nom, url: doc.url },
+                })
+              }
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            >
+              <PdfIcon width={28} />
+              <View style={styles.rowText}>
+                <Text style={styles.rowTitle} numberOfLines={1}>
+                  {doc.nom}
+                </Text>
+                <Text style={styles.rowMeta}>
+                  {doc.typeFichier} · {formatSize(doc.taille)}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color={Colors.muted} />
+            </Pressable>
+          ))}
+
+        <Text style={styles.historyNote}>
+          La recherche dans l’historique des conversations n’est pas encore disponible.
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+function formatSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} o`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
 }
 
 const styles = StyleSheet.create({
@@ -119,7 +167,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    gap: 10,
+    gap: 8,
     borderRadius: 24,
     backgroundColor: Colors.inputBackground,
   },
@@ -129,6 +177,7 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     paddingVertical: 0,
   },
+  clearButton: { marginHorizontal: -13 },
   content: { paddingBottom: 32 },
   sectionTitle: {
     paddingHorizontal: 16,
@@ -137,29 +186,37 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Colors.textSecondary,
   },
+  status: { marginHorizontal: 16, marginTop: 24, textAlign: 'center' },
+  error: { color: Colors.danger, textAlign: 'center' },
+  retry: { marginTop: 8, color: Colors.primary, textAlign: 'center' },
   row: {
-    minHeight: 60,
+    minHeight: 68,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 10,
     gap: 12,
   },
-  docRow: {
-    height: 68,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    gap: 14,
-  },
   pressed: { backgroundColor: Colors.surface },
   rowText: { flex: 1 },
   rowTitle: { fontSize: 16, color: Colors.textPrimary },
   rowMeta: { marginTop: 3, fontSize: 13, color: Colors.textSecondary },
   empty: {
-    marginTop: 32,
+    marginHorizontal: 24,
+    marginTop: 28,
     textAlign: 'center',
     fontSize: 14,
+    lineHeight: 21,
+    color: Colors.textSecondary,
+  },
+  historyNote: {
+    marginHorizontal: 16,
+    marginTop: 32,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+    fontSize: 12,
+    lineHeight: 18,
     color: Colors.textSecondary,
   },
 });

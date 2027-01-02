@@ -4,7 +4,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
 import {
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -15,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import PaginationDots from '@/components/PaginationDots';
+import Pressable from '@/components/InteractivePressable';
 import { Colors } from '@/constants/colors';
 
 type Slide = {

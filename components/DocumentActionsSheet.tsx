@@ -1,16 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import BottomSheet from '@/components/BottomSheet';
+import Pressable from '@/components/InteractivePressable';
 import { Colors } from '@/constants/colors';
 
 type Props = {
   visible: boolean;
   onClose: () => void;
-  onDownload: () => void;
   onShare: () => void;
   onAskAbout: () => void;
-  onDelete: () => void;
 };
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -18,16 +17,12 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export default function DocumentActionsSheet({
   visible,
   onClose,
-  onDownload,
   onShare,
   onAskAbout,
-  onDelete,
 }: Props) {
   const actions: { icon: IconName; label: string; onPress: () => void; danger?: boolean }[] = [
-    { icon: 'download-outline', label: 'Télécharger hors ligne', onPress: onDownload },
     { icon: 'share-outline', label: 'Partager le document', onPress: onShare },
     { icon: 'chatbubble-outline', label: 'Poser une question sur ce document', onPress: onAskAbout },
-    { icon: 'trash-outline', label: 'Supprimer des téléchargements', onPress: onDelete, danger: true },
   ];
 
   return (
@@ -74,7 +69,7 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: Colors.surface },
   label: {
-    marginLeft: 14,
+    marginLeft: 12,
     fontSize: 16,
     color: Colors.textPrimary,
   },

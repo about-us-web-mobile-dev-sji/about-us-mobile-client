@@ -1,103 +1,88 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import {
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-} from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import AttachDocumentSheet from '@/components/AttachDocumentSheet';
 import ChatHeader from '@/components/ChatHeader';
-import ChatInput from '@/components/ChatInput';
 import DrawerMenu from '@/components/DrawerMenu';
-import OfflineBanner from '@/components/OfflineBanner';
-import UserMessage from '@/components/UserMessage';
+import Pressable from '@/components/InteractivePressable';
 import { Colors } from '@/constants/colors';
-
-const PENDING_LABEL = 'Sera envoyée au retour du réseau';
-
-// Données mockées
-const INITIAL_MESSAGES = ['Et pour les étudiants boursiers ?'];
 
 export default function OfflineChatScreen() {
   const router = useRouter();
-  const [messages, setMessages] = useState<string[]>(INITIAL_MESSAGES);
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const [attachVisible, setAttachVisible] = useState(false);
-  const [attachment, setAttachment] = useState<string | null>(null);
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
-
       <ChatHeader
-        title="Tarifs de la cantine"
+        title="Mode hors ligne"
         onMenuPress={() => setDrawerVisible(true)}
         onNewChatPress={() => router.replace('/new-chat')}
       />
-      <OfflineBanner message="Hors ligne · documents téléchargés disponibles" />
 
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          style={styles.flex}
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-        >
-          {messages.map((text, i) => (
-            <View key={i} style={styles.message}>
-              <UserMessage text={text} pendingLabel={PENDING_LABEL} />
-            </View>
-          ))}
-        </ScrollView>
-
-        <View style={styles.bottom}>
-          <ChatInput
-            placeholder="Question hors ligne"
-            onSend={(text) => {
-              setMessages((prev) => [...prev, text]);
-              setAttachment(null);
-            }}
-            onAttachPress={() => setAttachVisible(true)}
-            attachmentName={attachment}
-            onRemoveAttachment={() => setAttachment(null)}
-          />
-          <Text style={styles.disclaimer}>
-            About-us peut se tromper. Vérifiez les sources.
-          </Text>
+      <View style={styles.empty}>
+        <View style={styles.icon}>
+          <Ionicons name="cloud-offline-outline" size={30} color={Colors.primary} />
         </View>
-      </KeyboardAvoidingView>
+        <Text style={styles.title}>Mode hors ligne indisponible</Text>
+        <Text style={styles.description}>
+          Les conversations hors ligne et les documents téléchargés ne sont pas encore pris en charge.
+        </Text>
+        <Pressable
+          onPress={() => router.replace('/new-chat')}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+        >
+          <Text style={styles.buttonLabel}>Démarrer un chat en ligne</Text>
+        </Pressable>
+      </View>
 
       <DrawerMenu visible={drawerVisible} onClose={() => setDrawerVisible(false)} />
-
-      <AttachDocumentSheet
-        visible={attachVisible}
-        onClose={() => setAttachVisible(false)}
-        onSelect={(doc) => {
-          setAttachment(doc.name);
-          setAttachVisible(false);
-        }}
-      />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
-  flex: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingTop: 64, paddingBottom: 24 },
-  message: { marginBottom: 16 },
-  bottom: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
-  disclaimer: {
-    marginTop: 10,
-    fontSize: 12,
+  empty: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+    paddingBottom: 48,
+  },
+  icon: {
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 32,
+    backgroundColor: Colors.tint,
+  },
+  title: {
+    marginTop: 20,
+    fontSize: 18,
+    fontWeight: '700',
+    textAlign: 'center',
+    color: Colors.textPrimary,
+  },
+  description: {
+    marginTop: 8,
+    fontSize: 14,
+    lineHeight: 21,
+    textAlign: 'center',
     color: Colors.textSecondary,
   },
+  button: {
+    marginTop: 24,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 24,
+    backgroundColor: Colors.primary,
+  },
+  pressed: { opacity: 0.8 },
+  buttonLabel: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
 });

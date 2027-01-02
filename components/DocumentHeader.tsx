@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import IconButton from '@/components/IconButton';
 import { Colors } from '@/constants/colors';
 
 type Props = {
@@ -13,43 +14,53 @@ type Props = {
 export default function DocumentHeader({ title, subtitle, onBack, onSearch }: Props) {
   return (
     <View style={styles.container}>
-      <Pressable
+      <IconButton
         onPress={onBack}
-        hitSlop={12}
+        size={44}
+        style={styles.backButton}
         accessibilityRole="button"
         accessibilityLabel="Retour"
       >
-        <Ionicons name="chevron-back" size={28} color={Colors.textPrimary} />
-      </Pressable>
+        <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
+      </IconButton>
 
       <View style={styles.titles}>
         <Text style={styles.title} numberOfLines={1}>
           {title}
         </Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        <Text style={styles.subtitle} numberOfLines={1}>{subtitle}</Text>
       </View>
 
-      <Pressable
+      <IconButton
         onPress={onSearch}
-        hitSlop={12}
+        size={44}
+        style={[
+          styles.searchButton,
+          !onSearch && styles.disabledButton,
+        ]}
+        disabled={!onSearch}
+        accessibilityState={{ disabled: !onSearch }}
         accessibilityRole="button"
         accessibilityLabel="Rechercher dans le document"
       >
         <Ionicons name="search-outline" size={24} color={Colors.textPrimary} />
-      </Pressable>
+      </IconButton>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    height: 60,
+    height: 56,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     backgroundColor: Colors.background,
   },
-  titles: { flex: 1, marginLeft: 12 },
+  titles: { flex: 1, minWidth: 0, marginLeft: 16 },
+  backButton: { marginHorizontal: -10 },
+  searchButton: { marginHorizontal: -10 },
+  disabledButton: { opacity: 0.45 },
   title: {
     fontSize: 17,
     fontWeight: '700',

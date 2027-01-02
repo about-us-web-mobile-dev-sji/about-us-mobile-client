@@ -1,39 +1,153 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import BottomSheet from '@/components/BottomSheet';
 import ProfileCard from '@/components/ProfileCard';
+import Pressable from '@/components/InteractivePressable';
 import ScreenHeader from '@/components/ScreenHeader';
 import SettingsRow from '@/components/SettingsRow';
 import SettingsSection from '@/components/SettingsSection';
 import { Colors } from '@/constants/colors';
+import { getCurrentUser, signOut } from '@/services/api/auth';
+import {
+  DEFAULT_PREFERENCES,
+  getPreferences,
+  savePreferences,
+  type AppPreferences,
+} from '@/services/preferences';
+
+type UserProfile = Awaited<ReturnType<typeof getCurrentUser>>['user'];
+type PreferenceKey = 'appearance' | 'language' | 'answerStyle';
+type PreferenceOption = AppPreferences[PreferenceKey];
+
+type SettingPicker = {
+  title: string;
+  description: string;
+  key: PreferenceKey;
+  options: PreferenceOption[];
+};
+
+const PICKERS: Record<PreferenceKey, Omit<SettingPicker, 'key'>> = {
+  appearance: {
+    title: 'Apparence',
+    description: 'Enregistré sur cet appareil. Le thème global sera disponible prochainement.',
+    options: ['Clair', 'Sombre', 'Système'],
+  },
+  language: {
+    title: 'Langue',
+    description: 'Enregistrée sur cet appareil. La traduction complète sera disponible prochainement.',
+    options: ['Français', 'English'],
+  },
+  answerStyle: {
+    title: 'Réponses de l’assistant',
+    description: 'Enregistré sur cet appareil. Ce choix ne modifie pas encore les réponses du service.',
+    options: ['Concis', 'Équilibré', 'Détaillé'],
+  },
+};
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const [wifiOnly, setWifiOnly] = useState(true);
-  // Libellé provisoire : la maquette coupe cette ligne en bas de l'écran.
-  const [keepHistory, setKeepHistory] = useState(true);
-  const [appearance, setAppearance] = useState('Clair');
-  const [language, setLanguage] = useState('Français');
-  const [answerStyle, setAnswerStyle] = useState('Équilibré');
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
+  const [preferencesLoading, setPreferencesLoading] = useState(true);
+  const [picker, setPicker] = useState<SettingPicker | null>(null);
+  const [info, setInfo] = useState<{ title: string; message: string } | null>(null);
+  const [logoutVisible, setLogoutVisible] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const onLogout = () => {
-    Alert.alert(
-      'Se déconnecter ?',
-      'Vous devrez vous reconnecter avec votre compte Google pour retrouver vos conversations.',
-      [
-        { text: 'Annuler', style: 'cancel' },
-        {
-          text: 'Se déconnecter',
-          style: 'destructive',
-          onPress: () => router.replace('/login'),
-        },
-      ],
-    );
+  useEffect(() => {
+    let active = true;
+    getCurrentUser()
+      .then((response) => {
+        if (active) setUser(response.user);
+      })
+      .catch((cause: unknown) => {
+        if (active) {
+          setProfileError(
+            cause instanceof Error ? cause.message : 'Impossible de charger le compte.',
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setProfileLoading(false);
+      });
+
+    getPreferences()
+      .then((value) => {
+        if (active) setPreferences(value);
+      })
+      .catch((cause: unknown) => {
+        if (active) {
+          Alert.alert(
+            'Préférences indisponibles',
+            cause instanceof Error ? cause.message : 'Impossible de lire les préférences locales.',
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setPreferencesLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const persist = async (next: AppPreferences) => {
+    setSaving(true);
+    try {
+      await savePreferences(next);
+      setPreferences(next);
+    } catch (cause) {
+      Alert.alert(
+        'Enregistrement impossible',
+        cause instanceof Error ? cause.message : 'La préférence n’a pas pu être enregistrée.',
+      );
+    } finally {
+      setSaving(false);
+    }
   };
+
+  const openPicker = (key: PreferenceKey) => {
+    setPicker({ key, ...PICKERS[key] });
+  };
+
+  const selectOption = (option: PreferenceOption) => {
+    if (!picker) return;
+    const next = { ...preferences, [picker.key]: option };
+    void persist(next);
+    setPicker(null);
+  };
+
+  const onLogout = async () => {
+    setLogoutVisible(false);
+    try {
+      await signOut();
+    } catch (cause) {
+      Alert.alert(
+        'Déconnexion du serveur impossible',
+        cause instanceof Error ? cause.message : 'La session locale a été supprimée.',
+      );
+    }
+    router.replace('/login');
+  };
+
+  const userRole = user?.globalRole
+    ? user.globalRole.toLowerCase().replace(/_/g, ' ')
+    : 'Compte connecté';
 
   return (
     <SafeAreaView style={styles.container}>
@@ -42,33 +156,52 @@ export default function SettingsScreen() {
       <ScreenHeader title="Paramètres" onBack={() => router.back()} />
 
       <ScrollView contentContainerStyle={styles.content}>
-        <ProfileCard
-          name="Camille Martin"
-          email="camille.martin@saintjean.edu"
-          school="Saint Jean Ingénieur · Étudiant"
-        />
+        {profileLoading ? (
+          <ActivityIndicator style={styles.profileLoading} color={Colors.primary} />
+        ) : user ? (
+          <ProfileCard
+            name={user.email}
+            email="Compte Google"
+            school={userRole}
+          />
+        ) : (
+          <Pressable
+            onPress={() => router.replace('/login')}
+            style={styles.profileError}
+            accessibilityRole="button"
+          >
+            <Text style={styles.errorText}>
+              {profileError ?? 'Session non disponible. Reconnectez-vous.'}
+            </Text>
+            <Text style={styles.retry}>Se reconnecter</Text>
+          </Pressable>
+        )}
 
         <SettingsSection title="Votre compte" withDivider={false}>
           <SettingsRow
             icon="person-outline"
             label="Compte Google connecté"
+            value={user?.email ? 'Connecté' : undefined}
             onPress={() =>
-              Alert.alert(
-                'Compte Google connecté',
-                'camille.martin@saintjean.edu\nSaint Jean Ingénieur · Étudiant',
-                [{ text: 'OK' }],
-              )
+              setInfo({
+                title: 'Compte Google',
+                message: user
+                  ? `${user.email}\nRôle : ${userRole}`
+                  : profileError ?? 'Aucune session active.',
+              })
             }
           />
           <SettingsRow
             icon="phone-portrait-outline"
-            label="Sessions actives"
+            label="Session de cet appareil"
+            value={user ? 'Active' : 'Indisponible'}
             onPress={() =>
-              Alert.alert(
-                'Sessions actives',
-                '1 session active :\n• Cet appareil — connecté maintenant',
-                [{ text: 'OK' }],
-              )
+              setInfo({
+                title: 'Session',
+                message: user
+                  ? 'Cet appareil est connecté au compte affiché ci-dessus.'
+                  : 'Reconnectez-vous pour rétablir votre session.',
+              })
             }
           />
         </SettingsSection>
@@ -77,50 +210,35 @@ export default function SettingsScreen() {
           <SettingsRow
             icon="sunny-outline"
             label="Apparence"
-            value={appearance}
-            onPress={() =>
-              Alert.alert('Apparence', undefined, [
-                { text: 'Clair', onPress: () => setAppearance('Clair') },
-                { text: 'Sombre', onPress: () => setAppearance('Sombre') },
-                { text: 'Système', onPress: () => setAppearance('Système') },
-                { text: 'Annuler', style: 'cancel' },
-              ])
-            }
+            value={preferences.appearance}
+            onPress={() => openPicker('appearance')}
           />
           <SettingsRow
             icon="globe-outline"
             label="Langue"
-            value={language}
-            onPress={() =>
-              Alert.alert('Langue', undefined, [
-                { text: 'Français', onPress: () => setLanguage('Français') },
-                { text: 'English', onPress: () => setLanguage('English') },
-                { text: 'Annuler', style: 'cancel' },
-              ])
-            }
+            value={preferences.language}
+            onPress={() => openPicker('language')}
           />
           <SettingsRow
             icon="sparkles-outline"
             label="Réponses de l’assistant"
-            value={answerStyle}
-            onPress={() =>
-              Alert.alert('Réponses de l’assistant', undefined, [
-                { text: 'Concis', onPress: () => setAnswerStyle('Concis') },
-                { text: 'Équilibré', onPress: () => setAnswerStyle('Équilibré') },
-                { text: 'Détaillé', onPress: () => setAnswerStyle('Détaillé') },
-                { text: 'Annuler', style: 'cancel' },
-              ])
-            }
+            value={preferences.answerStyle}
+            onPress={() => openPicker('answerStyle')}
           />
+          <Text style={styles.note}>
+            {preferencesLoading || saving
+              ? 'Chargement des préférences…'
+              : 'Préférences enregistrées uniquement sur cet appareil.'}
+          </Text>
           <SettingsRow
             icon="notifications-outline"
-            label="Notifications"
+            label="Notifications push"
+            value="Non configurées"
             onPress={() =>
-              Alert.alert('Notifications', 'Recevoir une alerte quand une réponse est prête.', [
-                { text: 'Activer', onPress: () => Alert.alert('Notifications activées') },
-                { text: 'Désactiver', onPress: () => Alert.alert('Notifications désactivées') },
-                { text: 'Annuler', style: 'cancel' },
-              ])
+              setInfo({
+                title: 'Notifications push',
+                message: 'Les notifications push ne sont pas encore connectées à cette application.',
+              })
             }
           />
         </SettingsSection>
@@ -133,24 +251,34 @@ export default function SettingsScreen() {
           />
           <SettingsRow
             icon="wifi-outline"
-            label="Wi-Fi uniquement"
-            switchValue={wifiOnly}
-            onSwitchChange={setWifiOnly}
+            label="Téléchargement Wi-Fi uniquement"
+            value="Indisponible"
+            onPress={() =>
+              setInfo({
+                title: 'Téléchargements hors ligne',
+                message: 'Le téléchargement local des documents n’est pas encore implémenté.',
+              })
+            }
           />
         </SettingsSection>
 
         <SettingsSection title="Confidentialité">
           <SettingsRow
             icon="lock-closed-outline"
-            label="Conserver l’historique"
-            switchValue={keepHistory}
-            onSwitchChange={setKeepHistory}
+            label="Historique des conversations"
+            value="Non synchronisé"
+            onPress={() =>
+              setInfo({
+                title: 'Historique',
+                message: 'Le backend ne propose pas encore d’API pour enregistrer ou récupérer l’historique des conversations.',
+              })
+            }
           />
         </SettingsSection>
 
         <SettingsSection title="Session">
           <Pressable
-            onPress={onLogout}
+            onPress={() => setLogoutVisible(true)}
             accessibilityRole="button"
             style={({ pressed }) => [styles.logoutRow, pressed && styles.pressed]}
           >
@@ -159,6 +287,70 @@ export default function SettingsScreen() {
           </Pressable>
         </SettingsSection>
       </ScrollView>
+
+      <BottomSheet
+        visible={picker !== null}
+        title={picker?.title ?? ''}
+        onClose={() => setPicker(null)}
+      >
+        {picker ? (
+          <View style={styles.sheetContent}>
+            <Text style={styles.sheetDescription}>{picker.description}</Text>
+            {picker.options.map((option) => {
+              const selected = preferences[picker.key] === option;
+              return (
+                <Pressable
+                  key={option}
+                  onPress={() => selectOption(option)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                  style={({ pressed }) => [
+                    styles.optionRow,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={styles.optionLabel}>{option}</Text>
+                  <Ionicons
+                    name={selected ? 'radio-button-on' : 'radio-button-off'}
+                    size={22}
+                    color={selected ? Colors.primary : Colors.muted}
+                  />
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+      </BottomSheet>
+
+      <BottomSheet
+        visible={info !== null}
+        title={info?.title ?? ''}
+        onClose={() => setInfo(null)}
+      >
+        <Text style={styles.infoMessage}>{info?.message}</Text>
+      </BottomSheet>
+
+      <BottomSheet
+        visible={logoutVisible}
+        title="Se déconnecter ?"
+        onClose={() => setLogoutVisible(false)}
+      >
+        <View style={styles.logoutSheet}>
+          <Text style={styles.sheetDescription}>
+            Vous devrez vous reconnecter avec votre compte Google pour accéder à nouveau aux services.
+          </Text>
+          <Pressable
+            onPress={() => void onLogout()}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.confirmLogout,
+              pressed && styles.logoutPressed,
+            ]}
+          >
+            <Text style={styles.confirmLogoutText}>Se déconnecter</Text>
+          </Pressable>
+        </View>
+      </BottomSheet>
     </SafeAreaView>
   );
 }
@@ -166,6 +358,18 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   content: { paddingBottom: 32 },
+  profileLoading: { marginVertical: 28 },
+  profileError: { marginHorizontal: 16, marginVertical: 22 },
+  errorText: { fontSize: 14, color: Colors.danger },
+  retry: { marginTop: 8, fontWeight: '600', color: Colors.primary },
+  note: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 10,
+    fontSize: 12,
+    lineHeight: 18,
+    color: Colors.textSecondary,
+  },
   logoutRow: {
     height: 48,
     flexDirection: 'row',
@@ -179,4 +383,37 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: Colors.danger,
   },
+  sheetContent: { paddingHorizontal: 16, paddingBottom: 12 },
+  sheetDescription: {
+    paddingBottom: 12,
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.textSecondary,
+  },
+  optionRow: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+  },
+  optionLabel: { fontSize: 16, color: Colors.textPrimary },
+  infoMessage: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+    fontSize: 15,
+    lineHeight: 22,
+    color: Colors.textSecondary,
+  },
+  logoutSheet: { paddingHorizontal: 16, paddingBottom: 16 },
+  confirmLogout: {
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: Colors.danger,
+  },
+  logoutPressed: { opacity: 0.8 },
+  confirmLogoutText: { fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
 });

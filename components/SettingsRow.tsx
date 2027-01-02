@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 
+import Pressable from '@/components/InteractivePressable';
 import { Colors } from '@/constants/colors';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -32,7 +33,9 @@ export default function SettingsRow({
       style={({ pressed }) => [styles.row, pressed && !hasSwitch && styles.pressed]}
     >
       <Ionicons name={icon} size={22} color={Colors.textPrimary} />
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label} numberOfLines={1}>
+        {label}
+      </Text>
 
       {hasSwitch ? (
         <Switch
@@ -43,7 +46,7 @@ export default function SettingsRow({
         />
       ) : (
         <View style={styles.right}>
-          {value ? <Text style={styles.value}>{value}</Text> : null}
+          {value ? <Text style={styles.value} numberOfLines={1}>{value}</Text> : null}
           <Ionicons name="chevron-forward" size={20} color={Colors.textPrimary} />
         </View>
       )}
@@ -61,7 +64,8 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: Colors.surface },
   label: {
     flex: 1,
-    marginLeft: 14,
+    minWidth: 0,
+    marginLeft: 12,
     fontSize: 16,
     color: Colors.textPrimary,
   },
