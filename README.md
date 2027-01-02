@@ -31,66 +31,79 @@ client ID to request an ID token. For EAS cloud builds, configure the required
 as in local `.env`. Rebuild the development client after changing native auth
 configuration.
 
-## Project structure
+## Architecture
 
-The app is organized by feature, with the same layers as the web client
-(`features/<feature>/{domain,application,infrastructure,presentation}`).
-A layer folder only exists when it has content.
+Ports and adapters (clean architecture), one folder per feature, same layers
+as the NestJS backend. The rules below are checked by `npm run lint`
+(`eslint.config.js`).
 
 ```
-app/                  Expo Router routes only: each file re-exports a screen
-src/core/             technical code loaded once: api (HTTP client, tokens,
-                      authenticated requests), theme, i18n (+ locales),
-                      storage (SecureStore), device (network, share…)
-src/shared/ui/        generic components with no API calls (BottomSheet,
-                      IconButton, ScreenHeader…)
-src/shared/ui/gluestack/  gluestack-ui v5 components (copied, editable)
-src/features/
-  auth/               Google sign-in, sign-out, current user
-  onboarding/         splash and walkthrough screens
-  chat/               conversations, answers, sources, drawer menu
-  documents/          media library, document, search, downloads
-  settings/           settings, appearance, local preferences
-  offline/            local SQLite base, queue, documents and search (not wired yet)
+app/                     Expo Router routes only: each file re-exports a screen
+src/app.module.ts        composition root: HTTP clients + one module per feature
+src/core/                shared technical code, no feature knowledge
+  http/                  axios client, token interceptor (one refresh on 401),
+                         typed errors (NetworkError, HttpError), AccessTokenSource port
+  config/env.ts          EXPO_PUBLIC_* variables
+  theme/ i18n/ device/   palette + light/dark mode, FR/EN, share/network…
+src/shared/ui/           app components built on gluestack (BottomSheet,
+                         ContextMenu, RenameDialog, EmptyState, IconButton…)
+src/shared/ui/gluestack/ gluestack-ui v5 components (copied, editable)
+src/features/<feature>/
+  domain/models/         types + pure business rules (e.g. turn.ts)
+  domain/ports/          interfaces the application needs (e.g. ChatAssistant)
+  domain/errors/         business errors
+  application/use-cases/ one class per file, one execute() method
+  infrastructure/        adapters implementing the ports: http/ (axios adapter,
+                         dto/, mappers/), storage/, google/, sqlite/
+  presentation/          screens/ (JSX only), components/ (gluestack),
+                         view-models/ (screen state + use case calls),
+                         hooks/ (UI behaviour), formatters/ (display text)
+  <feature>.module.ts    wires adapters into use cases
+  index.ts               what other features may import
 ```
 
-Inside a feature, dependencies point toward `domain/`:
-
-| Layer | Holds | Example (chat) |
+| Layer | May import | Never imports |
 | --- | --- | --- |
-| `domain/` | models and ports (TypeScript types), no React or `fetch` | `ChatConversation`, `ChatRepository` |
-| `application/` | hooks and use cases, plus `*-repository.ts`, the one place that picks the port's implementation | `useConversation`, `chat-repository.ts` |
-| `infrastructure/` | port implementations: HTTP, SecureStore, SQLite | `httpChatRepository` |
-| `presentation/` | screens and components | `ChatScreen`, `AnswerMessage` |
+| `domain` | itself | React, Expo, axios, other layers |
+| `application` | `domain` | React, Expo, axios, `infrastructure`, `presentation` |
+| `infrastructure` | `domain`, `src/core` | `application`, `presentation`, `src/app.module.ts` |
+| `presentation` | `domain`, `src/shared`, `src/core` (not `http`) | `infrastructure`, axios |
+| `presentation/view-models` | also `src/app.module.ts` (to reach use cases) | `infrastructure`, axios |
 
-Rules (checked by `npm run lint`, see `eslint.config.js`):
+Other rules:
 
-- A new screen goes in `src/features/<feature>/presentation/screens/`, then a
+- A screen declares no function: it reads its view models and passes callbacks
+  to components. No `Alert`, network call or computation in a screen.
+- The domain does not speak the API's language: `nom`, `typeFichier`,
+  `pinnedAt`, `model` stay in DTOs; mappers translate them.
+- A feature imports another feature only through its `index.ts`;
+  `src/core` and `src/shared` never import a feature.
+- New screen: `presentation/screens/XScreen.tsx` + its view model, then a
   one-line route in `app/` (`export { default } from '@/src/features/...';`).
-- `presentation/` never imports `infrastructure/` or `src/core/api`; it uses the
-  hooks and repositories of `application/`.
-- A feature imports another feature only through its `index.ts`
-  (for example `@/src/features/documents`).
-- `src/core` and `src/shared` never import a feature; `src/shared/ui` never
-  calls the API.
-- `EXPO_PUBLIC_*` variables are read only in `src/core/config/env.ts`.
+- New API call: a port method in `domain/ports`, its axios implementation (DTO +
+  mapper) in `infrastructure/http`, a use case, then register it in
+  `<feature>.module.ts`.
 
 ## UI kit: gluestack-ui
 
-gluestack-ui v5 is styled with NativeWind 4 (Tailwind CSS 3): `className`
-works on React Native components. Its components are copied into
-`src/shared/ui/gluestack/` (path set in `gluestack-ui.config.json`) and can be
-edited there. Add one with:
+Every component is built with gluestack-ui v5 (NativeWind 4, Tailwind CSS 3).
+Colours come from theme classes (`bg-background`, `bg-card`, `text-foreground`,
+`text-muted-foreground`, `text-primary`, `border-border`, `text-destructive`),
+whose values are computed from the app palette in `src/core/theme/theme-colors.ts`
+(`gluestack-ui-provider/config.ts`): change a colour there and both light and dark
+modes follow. Icons stay on `@expo/vector-icons` and take `useTheme().colors`.
+
+Add a gluestack component with:
 
 ```bash
 npx gluestack-ui@latest add <component>
 ```
 
-`GluestackUIProvider` wraps the app in `app/_layout.tsx` and follows the app's
-light/dark mode. Configuration: `tailwind.config.js`, `global.css`,
-`babel.config.js`, `metro.config.js` (`withNativeWind`). Restart Metro with
-`npx expo start -c` after changing the Tailwind config, and rebuild the dev
-client once (`react-native-svg` is a new native module).
+The CLI copies it into `src/shared/ui/gluestack/` (`gluestack-ui.config.json`)
+and adds a `.npmrc` with `legacy-peer-deps`: delete it, and install any missing
+dependency with `npx expo install`. Delete any `index.web.tsx` it creates for a
+layout or text component: those render DOM tags and break on the web.
+Restart Metro with `npx expo start -c` after changing the Tailwind config.
 
 ## Interface-to-API connections
 
