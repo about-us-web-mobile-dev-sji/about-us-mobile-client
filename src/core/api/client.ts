@@ -1,3 +1,5 @@
+import { env } from '@/src/core/config/env';
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -9,7 +11,7 @@ export class ApiError extends Error {
 }
 
 function apiBaseUrl() {
-  const value = process.env.EXPO_PUBLIC_API_URL?.trim();
+  const value = env.apiUrl;
   if (!value) {
     throw new ApiError('Configurez EXPO_PUBLIC_API_URL pour joindre le backend.');
   }

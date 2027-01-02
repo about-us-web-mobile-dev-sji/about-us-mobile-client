@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppLogo from '@/src/shared/ui/AppLogo';
 import GoogleButton from '@/src/features/auth/presentation/components/GoogleButton';
+import { env } from '@/src/core/config/env';
 import { Colors } from '@/src/core/theme/colors';
 import { signInWithGoogle } from '@/src/features/auth/infrastructure/auth.api';
 
@@ -16,8 +17,8 @@ export default function LoginScreen() {
   const { reason } = useLocalSearchParams<{ reason?: string }>();
   const { height } = useWindowDimensions();
   const onLoginSuccess = useCallback(() => router.replace('/new-chat'), [router]);
-  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
-  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+  const webClientId = env.googleWebClientId;
+  const iosClientId = env.googleIosClientId;
   const googleConfigured =
     Boolean(webClientId) && (Platform.OS !== 'ios' || Boolean(iosClientId));
 
