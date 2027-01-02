@@ -1,25 +1,13 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
+import {
+  DEFAULT_PREFERENCES,
+  type AppPreferences,
+  type PreferencesRepository,
+} from '@/src/features/settings/domain/preferences';
+
 const PREFERENCES_KEY = 'about-us.preferences';
-
-export type AppPreferences = {
-  appearance: 'Clair' | 'Sombre' | 'Système';
-  language: 'Français' | 'English';
-  answerStyle: 'Concis' | 'Équilibré' | 'Détaillé';
-  notificationsEnabled: boolean;
-  wifiOnly: boolean;
-  keepHistory: boolean;
-};
-
-export const DEFAULT_PREFERENCES: AppPreferences = {
-  appearance: 'Système',
-  language: 'Français',
-  answerStyle: 'Équilibré',
-  notificationsEnabled: false,
-  wifiOnly: true,
-  keepHistory: true,
-};
 
 let webPreferences: AppPreferences = DEFAULT_PREFERENCES;
 
@@ -72,3 +60,9 @@ export async function savePreferences(preferences: AppPreferences) {
   }
   await SecureStore.setItemAsync(PREFERENCES_KEY, JSON.stringify(preferences));
 }
+
+/** Implémentation du port PreferencesRepository (SecureStore, mémoire sur le web). */
+export const secureStorePreferencesRepository: PreferencesRepository = {
+  getPreferences,
+  savePreferences,
+};

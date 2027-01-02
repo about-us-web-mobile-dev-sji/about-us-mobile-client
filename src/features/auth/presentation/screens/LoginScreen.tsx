@@ -9,7 +9,7 @@ import AppLogo from '@/src/shared/ui/AppLogo';
 import GoogleButton from '@/src/features/auth/presentation/components/GoogleButton';
 import { env } from '@/src/core/config/env';
 import { Colors } from '@/src/core/theme/colors';
-import { signInWithGoogle } from '@/src/features/auth/infrastructure/auth.api';
+import { authRepository } from '@/src/features/auth/application/auth-repository';
 
 export default function LoginScreen() {
   useThemedStyles(styles);
@@ -131,7 +131,7 @@ function GoogleLogin({
         );
         return;
       }
-      await signInWithGoogle(result.data.idToken);
+      await authRepository.signInWithGoogle(result.data.idToken);
       onSuccess();
     } catch (error) {
       Alert.alert(

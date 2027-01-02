@@ -53,15 +53,26 @@ src/features/
   offline/            offline queue, documents and search (not wired yet)
 ```
 
-Rules:
+Inside a feature, dependencies point toward `domain/`:
+
+| Layer | Holds | Example (chat) |
+| --- | --- | --- |
+| `domain/` | models and ports (TypeScript types), no React or `fetch` | `ChatConversation`, `ChatRepository` |
+| `application/` | hooks and use cases, plus `*-repository.ts`, the one place that picks the port's implementation | `useConversation`, `chat-repository.ts` |
+| `infrastructure/` | port implementations: HTTP, SecureStore, SQLite | `httpChatRepository` |
+| `presentation/` | screens and components | `ChatScreen`, `AnswerMessage` |
+
+Rules (checked by `npm run lint`, see `eslint.config.js`):
 
 - A new screen goes in `src/features/<feature>/presentation/screens/`, then a
   one-line route in `app/` (`export { default } from '@/src/features/...';`).
-- `infrastructure/` talks to the API or storage; `presentation/` never calls
-  `fetch` or the API client directly.
-- A feature imports `src/core`, `src/shared` and other features only through
-  their `index.ts` (for example `@/src/features/documents`).
-- `src/shared/ui` never calls the API.
+- `presentation/` never imports `infrastructure/` or `src/core/api`; it uses the
+  hooks and repositories of `application/`.
+- A feature imports another feature only through its `index.ts`
+  (for example `@/src/features/documents`).
+- `src/core` and `src/shared` never import a feature; `src/shared/ui` never
+  calls the API.
+- `EXPO_PUBLIC_*` variables are read only in `src/core/config/env.ts`.
 
 ## Interface-to-API connections
 

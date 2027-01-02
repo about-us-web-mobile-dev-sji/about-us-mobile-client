@@ -18,17 +18,12 @@ import ScreenHeader from '@/src/shared/ui/ScreenHeader';
 import SettingsRow from '@/src/features/settings/presentation/components/SettingsRow';
 import SettingsSection from '@/src/features/settings/presentation/components/SettingsSection';
 import { Colors } from '@/src/core/theme/colors';
-import { getCurrentUser, signOut } from '@/src/features/auth';
-import {
-  DEFAULT_PREFERENCES,
-  getPreferences,
-  savePreferences,
-  type AppPreferences,
-} from '@/src/features/settings/infrastructure/preferences.storage';
+import { authRepository, useCurrentUser } from '@/src/features/auth';
+import type { AppPreferences } from '@/src/features/settings/domain/preferences';
+import { usePreferences } from '@/src/features/settings/application/use-preferences';
 import { useLanguage } from '@/src/core/i18n/language';
 import { useTheme } from '@/src/core/theme/theme';
 
-type UserProfile = Awaited<ReturnType<typeof getCurrentUser>>['user'];
 // Appearance and language are handled by ThemeProvider / LanguageProvider (/settings/appearance).
 type PreferenceKey = 'answerStyle';
 type PreferenceOption = AppPreferences[PreferenceKey];
@@ -52,66 +47,30 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { preference: themePreference, colors } = useTheme();
   const { language, t } = useLanguage();
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [profileLoading, setProfileLoading] = useState(true);
-  const [profileError, setProfileError] = useState<string | null>(null);
-  const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
-  const [preferencesLoading, setPreferencesLoading] = useState(true);
+  const { user, loading: profileLoading, error: profileError } = useCurrentUser();
+  const {
+    preferences,
+    loading: preferencesLoading,
+    loadError: preferencesLoadError,
+    saving,
+    save: savePreferences,
+  } = usePreferences();
   const [picker, setPicker] = useState<SettingPicker | null>(null);
   const [info, setInfo] = useState<{ title: string; message: string } | null>(null);
   const [logoutVisible, setLogoutVisible] = useState(false);
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    getCurrentUser()
-      .then((response) => {
-        if (active) setUser(response.user);
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          setProfileError(
-            cause instanceof Error ? cause.message : 'Impossible de charger le compte.',
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setProfileLoading(false);
-      });
-
-    getPreferences()
-      .then((value) => {
-        if (active) setPreferences(value);
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          Alert.alert(
-            'Préférences indisponibles',
-            cause instanceof Error ? cause.message : 'Impossible de lire les préférences locales.',
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setPreferencesLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
+    if (preferencesLoadError) Alert.alert('Préférences indisponibles', preferencesLoadError);
+  }, [preferencesLoadError]);
 
   const persist = async (next: AppPreferences) => {
-    setSaving(true);
     try {
       await savePreferences(next);
-      setPreferences(next);
     } catch (cause) {
       Alert.alert(
         'Enregistrement impossible',
         cause instanceof Error ? cause.message : 'La préférence n’a pas pu être enregistrée.',
       );
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -129,7 +88,7 @@ export default function SettingsScreen() {
   const onLogout = async () => {
     setLogoutVisible(false);
     try {
-      await signOut();
+      await authRepository.signOut();
     } catch (cause) {
       Alert.alert(
         'Déconnexion du serveur impossible',

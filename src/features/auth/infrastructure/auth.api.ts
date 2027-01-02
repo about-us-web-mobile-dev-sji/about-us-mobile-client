@@ -1,6 +1,7 @@
 import { request } from '@/src/core/api/client';
 import { authenticatedRequest, authResponse } from '@/src/core/api/authenticated-request';
 import { clearTokens, getRefreshToken, saveTokens } from '@/src/core/api/session-store';
+import type { AuthRepository, CurrentSession } from '@/src/features/auth/domain/auth.models';
 
 export async function signInWithGoogle(idToken: string) {
   const body = await request<unknown>('/auth/mobile/login/google', {
@@ -25,9 +26,8 @@ export async function signOut() {
 }
 
 export function getCurrentUser() {
-  return authenticatedRequest<{
-    user: { id: string; email: string; globalRole: string };
-    subjectId: string;
-    sessionId: string;
-  }>('/auth/me');
+  return authenticatedRequest<CurrentSession>('/auth/me');
 }
+
+/** Implémentation HTTP du port AuthRepository. */
+export const httpAuthRepository: AuthRepository = { signInWithGoogle, signOut, getCurrentUser };

@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppLogo from '@/src/shared/ui/AppLogo';
 import { Colors } from '@/src/core/theme/colors';
-import { getRefreshToken } from '@/src/core/api/session-store';
+import { hasStoredSession } from '@/src/features/auth';
 
 const SPLASH_DURATION_MS = 1000;
 
@@ -23,8 +23,7 @@ export default function SplashScreen() {
       let target: '/new-chat' | '/walkthrough' = '/walkthrough';
 
       try {
-        const refreshToken = await getRefreshToken();
-        target = refreshToken ? '/new-chat' : '/walkthrough';
+        target = (await hasStoredSession()) ? '/new-chat' : '/walkthrough';
       } catch {
         target = '/walkthrough';
       }
