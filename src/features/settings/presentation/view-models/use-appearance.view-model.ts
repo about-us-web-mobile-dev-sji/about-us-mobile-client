@@ -9,12 +9,11 @@ const THEME_OPTIONS = [
 
 /** Écran Apparence : thème et langue, gardés par core/theme et core/i18n. */
 export function useAppearanceViewModel() {
-  const { preference, mode, colors, setTheme } = useTheme();
+  const { preference, mode, setTheme } = useTheme();
   const { language, setLanguage, t } = useLanguage();
 
   return {
     t,
-    colors,
     mode,
     theme: preference,
     setTheme,

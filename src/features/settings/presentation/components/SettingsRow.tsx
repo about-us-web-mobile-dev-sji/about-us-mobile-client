@@ -1,76 +1,38 @@
-import { useTheme } from '@/src/core/theme/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Switch, Text, View } from 'react-native';
 
-import Pressable from '@/src/shared/ui/InteractivePressable';
-
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
+import { useTheme } from '@/src/core/theme/theme';
+import { HStack } from '@/src/shared/ui/gluestack/hstack';
+import { Pressable } from '@/src/shared/ui/gluestack/pressable';
+import { Text } from '@/src/shared/ui/gluestack/text';
 
 type Props = {
-  icon: IconName;
+  icon: React.ComponentProps<typeof Ionicons>['name'];
   label: string;
   value?: string;
   onPress?: () => void;
-  switchValue?: boolean;
-  onSwitchChange?: (value: boolean) => void;
 };
 
-export default function SettingsRow({
-  icon,
-  label,
-  value,
-  onPress,
-  switchValue,
-  onSwitchChange,
-}: Props) {
+/** Ligne des paramètres : icône, libellé, valeur actuelle, chevron. */
+export default function SettingsRow({ icon, label, value, onPress }: Props) {
   const { colors } = useTheme();
-  const hasSwitch = switchValue !== undefined;
-
   return (
     <Pressable
       onPress={onPress}
-      disabled={hasSwitch}
-      accessibilityRole={hasSwitch ? undefined : 'button'}
-      style={({ pressed }) => [
-        styles.row,
-        pressed && !hasSwitch && { backgroundColor: colors.surface },
-      ]}
+      accessibilityRole="button"
+      className="h-12 flex-row items-center px-4 data-[active=true]:bg-card"
     >
       <Ionicons name={icon} size={22} color={colors.text} />
-      <Text style={[styles.label, { color: colors.text }]} numberOfLines={1}>
+      <Text className="ml-3 min-w-0 flex-1 text-base text-foreground" numberOfLines={1}>
         {label}
       </Text>
-
-      {hasSwitch ? (
-        <Switch
-          value={switchValue}
-          onValueChange={onSwitchChange}
-          trackColor={{ false: colors.border, true: colors.primary }}
-          thumbColor="#FFFFFF"
-        />
-      ) : (
-        <View style={styles.right}>
-          {value ? <Text style={[styles.value, { color: colors.textMuted }]} numberOfLines={1}>{value}</Text> : null}
-          <Ionicons name="chevron-forward" size={20} color={colors.text} />
-        </View>
-      )}
+      <HStack className="items-center gap-2">
+        {value ? (
+          <Text className="text-sm text-muted-foreground" numberOfLines={1}>
+            {value}
+          </Text>
+        ) : null}
+        <Ionicons name="chevron-forward" size={20} color={colors.text} />
+      </HStack>
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    height: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-  },
-  label: {
-    flex: 1,
-    minWidth: 0,
-    marginLeft: 12,
-    fontSize: 16,
-  },
-  right: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  value: { fontSize: 14 },
-});

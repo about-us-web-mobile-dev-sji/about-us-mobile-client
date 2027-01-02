@@ -1,44 +1,28 @@
-import { useTheme } from '@/src/core/theme/theme';
-import { Image } from 'expo-image';
-import { StyleSheet, Text, View } from 'react-native';
+import { Avatar, AvatarImage } from '@/src/shared/ui/gluestack/avatar';
+import { HStack } from '@/src/shared/ui/gluestack/hstack';
+import { Text } from '@/src/shared/ui/gluestack/text';
+import { VStack } from '@/src/shared/ui/gluestack/vstack';
 
-type Props = {
-  name: string;
-  email: string;
-  school: string;
-};
+type Props = { name: string; email: string; school: string };
 
-export default function ProfileCard({
-  name, email, school 
-}: Props) {
-  const { colors } = useTheme();
-  
+/** Carte du compte connecté. */
+export default function ProfileCard({ name, email, school }: Props) {
   return (
-    <View style={styles.container}>
-      <Image
-        source={require('@/assets/images/avatar.png')}
-        style={styles.avatar}
-        contentFit="cover"
-      />
-      <View style={styles.info}>
-        <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{name}</Text>
-        <Text style={[styles.email, { color: colors.textMuted }]} numberOfLines={1}>{email}</Text>
-        <Text style={[styles.school, { color: colors.textMuted }]} numberOfLines={1}>{school}</Text>
-      </View>
-    </View>
+    <HStack className="items-center px-4 py-3.5">
+      <Avatar className="h-11 w-11">
+        <AvatarImage source={require('@/assets/images/avatar.png')} alt="Avatar" />
+      </Avatar>
+      <VStack className="ml-3 min-w-0 flex-1">
+        <Text className="text-base font-bold text-foreground" numberOfLines={1}>
+          {name}
+        </Text>
+        <Text className="mt-1 text-[13px] text-muted-foreground" numberOfLines={1}>
+          {email}
+        </Text>
+        <Text className="mt-0.5 text-xs text-muted-foreground" numberOfLines={1}>
+          {school}
+        </Text>
+      </VStack>
+    </HStack>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  avatar: { width: 44, height: 44, borderRadius: 22 },
-  info: { marginLeft: 12, flex: 1, minWidth: 0 },
-  name: { fontSize: 16, fontWeight: '700' },
-  email: { marginTop: 4, fontSize: 13 },
-  school: { marginTop: 2, fontSize: 12 },
-});

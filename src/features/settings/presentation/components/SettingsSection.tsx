@@ -1,36 +1,18 @@
-import { useTheme } from '@/src/core/theme/theme';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 
-type Props = {
-  title: string;
-  withDivider?: boolean;
-  children: ReactNode;
-};
+import { Box } from '@/src/shared/ui/gluestack/box';
+import { Divider } from '@/src/shared/ui/gluestack/divider';
+import { Text } from '@/src/shared/ui/gluestack/text';
 
-export default function SettingsSection({
-  title, withDivider = true, children 
-}: Props) {
-  const { colors } = useTheme();
-  
+type Props = { title: string; withDivider?: boolean; children: ReactNode };
+
+/** Groupe de lignes des paramètres, avec son titre. */
+export default function SettingsSection({ title, withDivider = true, children }: Props) {
   return (
-    <View>
-      {withDivider && <View style={[styles.divider, { backgroundColor: colors.border }]} />}
-      <Text style={[styles.title, { color: colors.textMuted }]}>{title}</Text>
+    <Box>
+      {withDivider && <Divider className="mt-2 bg-border" />}
+      <Text className="px-4 pb-2 pt-5 text-[13px] text-muted-foreground">{title}</Text>
       {children}
-    </View>
+    </Box>
   );
 }
-
-const styles = StyleSheet.create({
-  divider: {
-    height: 1,
-    marginTop: 8,
-  },
-  title: {
-    paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 8,
-    fontSize: 13,
-  },
-});
